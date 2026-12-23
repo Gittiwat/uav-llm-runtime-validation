@@ -1,0 +1,13 @@
+time,event,assignment,allocator,model,llm_latency,used_fallback,rationale,drone_positions
+1782556233.316,START,,llm,,,,,d0:(no_odom);d1:(no_odom);d2:(no_odom)
+1782556236.716,ASSIGN,d0->t1,llm,deepseek/deepseek-chat,3.115,False,Minimized travel distance by assigning closest targets to drones.,"d0:(-20.00,-9.00);d1:(-20.00,-7.00);d2:(-20.00,-5.00)"
+1782556236.717,ASSIGN,d1->t4,llm,deepseek/deepseek-chat,3.115,False,Minimized travel distance by assigning closest targets to drones.,"d0:(-20.00,-9.00);d1:(-20.00,-7.00);d2:(-20.00,-5.00)"
+1782556236.718,ASSIGN,d2->t2,llm,deepseek/deepseek-chat,3.115,False,Minimized travel distance by assigning closest targets to drones.,"d0:(-20.00,-9.00);d1:(-20.00,-7.00);d2:(-20.00,-5.00)"
+1782556250.716,REACHED,d0->t1@0.43m,llm,,,,,"d0:(-5.42,-6.08);d1:(-10.25,4.73);d2:(-6.43,3.52)"
+1782556250.717,REACHED,d1->t4@0.37m,llm,,,,,"d0:(-5.42,-6.08);d1:(-10.25,4.73);d2:(-6.43,3.52)"
+1782556253.316,ASSIGN,d0->t3,llm,deepseek/deepseek-chat,2.579,True,safety reject: [0] target 1 is visited/assigned/unknown,"d0:(-4.90,-5.92);d1:(-9.93,5.05);d2:(-3.79,5.43)"
+1782556253.317,ASSIGN,d1->t0,llm,deepseek/deepseek-chat,2.579,True,safety reject: [0] target 1 is visited/assigned/unknown,"d0:(-4.90,-5.92);d1:(-9.93,5.05);d2:(-3.79,5.43)"
+1782556257.516,REACHED,d2->t2@0.43m,llm,,,,,"d0:(-1.82,-7.69);d1:(-7.61,5.90);d2:(-0.38,7.80)"
+1782556266.716,REACHED,d0->t3@0.37m,llm,,,,,"d0:(9.63,-7.95);d1:(4.06,3.30);d2:(-0.04,7.77)"
+1782556270.316,REACHED,d1->t0@0.48m,llm,,,,,"d0:(9.87,-7.98);d1:(7.85,3.45);d2:(-0.02,7.77)"
+1782556270.317,COMPLETE,,llm,,,,,"d0:(9.87,-7.98);d1:(7.85,3.45);d2:(-0.02,7.77)"

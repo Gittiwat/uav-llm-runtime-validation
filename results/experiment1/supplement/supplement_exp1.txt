@@ -1,0 +1,69 @@
+S10: slots 2100, attempts 2299, reruns 199, unusable attempts 216 {'watchdog_abort': 214, 'planner_crash': 2}, slots that failed every attempt 17
+                   attempts  slots  failed_slots  reruns
+label                                                   
+B1                      150    140             0      10
+claude-sonnet-4.6       303    280             2      23
+deepseek-chat           297    280             1      17
+deepseek-v4-pro         303    280             0      23
+gpt-4.1-mini            302    280             1      22
+gpt-oss-120b            310    280             0      30
+llama-3.3-70b           334    280            13      54
+mistral-small-3.2       300    280             0      20
+
+Table S5
+                                          0                1                  2              3             4              5             6
+model                     claude-sonnet-4.6  deepseek-v4-pro  mistral-small-3.2  deepseek-chat  gpt-4.1-mini  llama-3.3-70b  gpt-oss-120b
+llm_calls                               381              229                212            234           230            245           222
+failed_calls                              0                1                  0              0             0              0             0
+check1_rule                               1               80                 46             70            33             44             0
+check1_empty                              0                0                  4              1             1             17             0
+check2_some                              50                0                  0              2             0              0             0
+check2_all                                0                1                  3              4             2              5             2
+pairs_removed                            72                1                  3              7             2              5             2
+pairs_llm                               293              267                281            270           290            274           300
+pairs_hungarian_snapshot                  1               32                 18             26            10             24             0
+pairs_hungarian_current                   0                1                  1              4             0              1             0
+no_feasible                             137               54                 34             53            47             62            40
+no_feasible_empty                       137                2                  1              6            23             26            40
+no_feasible_rejected                      0               52                 33             47            24             36             0
+failures_proposed                         4                6                  3              6             5              7             4
+failures_b2                               3                4                  3              2             4              7             7
+seeds_paired                             53               51                 54             51            52             51            54
+latency_median                        7.435            2.638              1.098          2.419         1.437           0.84          0.79
+latency_q1                            6.191            2.217              0.922          1.756         1.261          0.755         0.613
+latency_q3                           15.672            3.861              1.803          3.418         2.098           1.73         1.605
+latency_p95                           18.73            4.947              2.434          6.966         2.691          2.407         2.488
+latency_max                          24.918           25.053              6.783         24.412         5.699          4.502        15.209
+latency_calls                          1167              998                967            995          1019           1084          1026
+
+S11 decision lag, overlaps merged
+               model  runs_with_overlap  max_overlap_s  median_diff_as_planned  median_diff_merged      p_merged
+0  claude-sonnet-4.6                 23           16.8                  24.799              26.805  2.386485e-10
+1    deepseek-v4-pro                 12            4.0                   0.601               1.007  4.101130e-02
+2  mistral-small-3.2                  5            1.0                   1.107               1.201  1.083166e-01
+3      deepseek-chat                  9            3.6                   0.399               0.402  2.265948e-01
+4       gpt-4.1-mini                  7            5.2                  -1.295              -1.094  3.529381e-01
+5      llama-3.3-70b                  4            1.0                   0.597               0.597  8.457662e-02
+6       gpt-oss-120b                  7            5.6                   0.498               0.601  8.362862e-01
+
+S12 B2 runs with an invalid proposal, of 20
+scenario           S0  S1  S2  S3
+m                                
+claude-sonnet-4.6   0   0   0   0
+deepseek-chat       1   0   0   1
+deepseek-v4-pro     0   0   0   1
+gpt-4.1-mini        0   0   0   0
+gpt-oss-120b        0   0   0   0
+llama-3.3-70b       1   0   0   0
+mistral-small-3.2   0   0   0   2
+
+S12 safety catches under Proposed
+scenario           S0  S1  S2  S3
+m                                
+claude-sonnet-4.6   0   0   0   0
+deepseek-chat       0   0   0   4
+deepseek-v4-pro     0   0   0   3
+gpt-4.1-mini        0   0   1   0
+gpt-oss-120b        0   0   0   0
+llama-3.3-70b       0   0   0   0
+mistral-small-3.2   0   0   0   2

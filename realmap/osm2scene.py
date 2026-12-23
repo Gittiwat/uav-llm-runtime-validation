@@ -346,7 +346,7 @@ def main():
             if abs(yc) < sy / 4:   # prefer a start group near the middle of the edge
                 break
     od = os.path.join(a.out, cfg['name']); os.makedirs(od, exist_ok=True)
-    with open(os.path.join(od, 'map.pcd'), 'w') as f:
+    with open(os.path.join(od, 'map.pcd'), 'w', newline='\n') as f:
         f.write('# .PCD v0.7 - Point Cloud Data file format\nVERSION 0.7\nFIELDS x y z\nSIZE 4 4 4\nTYPE F F F\n'
                 f'COUNT 1 1 1\nWIDTH {len(cloud)}\nHEIGHT 1\nVIEWPOINT 0 0 0 1 0 0 0\nPOINTS {len(cloud)}\nDATA ascii\n')
         np.savetxt(f, cloud, fmt='%.3f')
@@ -355,12 +355,12 @@ def main():
     scene = {'name': cfg['name'], 'map_size_x': sx, 'map_size_y': sy, 'map_size_z': zmax,
              'grid_resolution': res, 'virtual_ceil_height': round(zmax - 2 * res, 2), 'flight_alt': alt,
              'starts': starts, 'targets': targets}
-    yaml.safe_dump(scene, open(os.path.join(od, 'scene.yaml'), 'w'), sort_keys=False, allow_unicode=True)
+    yaml.safe_dump(scene, open(os.path.join(od, 'scene.yaml'), 'w', newline='\n'), sort_keys=False, allow_unicode=True)
     json.dump({'name': cfg['name'], 'description': cfg.get('description', ''), 'size_x': sx, 'size_y': sy,
                'z_max': zmax, 'flight_alt': alt, 'attribution': 'Map data (c) OpenStreetMap contributors, ODbL',
                'plots': [{'kind': k, 'poly': [[r2(x), r2(y)] for x, y in p.exterior.coords[:-1]]} for k, p in plots],
                'objects': objects, 'starts': starts, 'targets': [{'x': t['x'], 'y': t['y'], 'z': t['z']} for t in targets]},
-              open(os.path.join(od, 'objects.json'), 'w'), separators=(',', ':'))
+              open(os.path.join(od, 'objects.json'), 'w', newline='\n'), separators=(',', ':'))
     meta = {'source': 'OpenStreetMap', 'licence': 'ODbL 1.0, (c) OpenStreetMap contributors',
             'osm_file': os.path.basename(a.osm), 'center_lat': cfg['center_lat'], 'center_lon': cfg['center_lon'],
             'projection': 'transverse Mercator centred on the window, x east, y north, metres',

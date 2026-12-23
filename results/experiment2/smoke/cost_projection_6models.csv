@@ -1,0 +1,8 @@
+slug,runs,mean_cost,projected,cap,openrouter_limit,ok,sources
+deepseek-chat,2,0.002600,0.3120,,,,realmap/smoke_runs/s1/smoke
+deepseek-v4-pro,2,0.003706,0.4448,,,,realmap/smoke_runs/s1/smoke
+claude-sonnet-4.6,2,0.150009,18.0011,,,,realmap/smoke_runs/s1/smoke
+gpt-4.1-mini,2,0.003517,0.4220,,,,realmap/smoke_runs/s1/smoke
+llama-3.3-70b,2,0.005315,0.6378,,,,realmap/smoke_runs/s1/smoke
+gpt-oss-120b,2,0.005768,0.6922,,,,realmap/smoke_runs/s1/smoke
+TOTAL,12,,20.5099,35,37,1,

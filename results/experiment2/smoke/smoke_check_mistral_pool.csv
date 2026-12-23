@@ -1,0 +1,2 @@
+slug,runs,complete,ok_calls,calls,timeout_pct,parse_shape_pct,cut_attempts,cut_calls,transport_errors,transport_pct,pause_cap,primary,primary_served,wall_s_mean,result,failed_rules,n_runs_required,smoke_dirs,prompt_hashes
+mistral-small-3.2,4,4,54,54,0.0,0.0,0,0,0,0.0,0,Mistral,0,693.5,FAIL,3 primary provider Mistral served no call,4,realmap/smoke_runs/s1/smoke;realmap/smoke_runs/resmoke_mistral-small-3.2/smoke,83c771cd691b

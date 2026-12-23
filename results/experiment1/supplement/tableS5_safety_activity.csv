@@ -1,0 +1,8 @@
+model,llm_calls,failed_calls,check1_rule,check1_empty,check2_some,check2_all,pairs_removed,pairs_llm,pairs_hungarian_snapshot,pairs_hungarian_current,no_feasible,no_feasible_empty,no_feasible_rejected,failures_proposed,failures_b2,seeds_paired,latency_median,latency_q1,latency_q3,latency_p95,latency_max,latency_calls
+claude-sonnet-4.6,381,0,1,0,50,0,72,293,1,0,137,137,0,4,3,53,7.435,6.191,15.672,18.73,24.918,1167
+deepseek-v4-pro,229,1,80,0,0,1,1,267,32,1,54,2,52,6,4,51,2.638,2.217,3.861,4.947,25.053,998
+mistral-small-3.2,212,0,46,4,0,3,3,281,18,1,34,1,33,3,3,54,1.098,0.922,1.803,2.434,6.783,967
+deepseek-chat,234,0,70,1,2,4,7,270,26,4,53,6,47,6,2,51,2.419,1.756,3.418,6.966,24.412,995
+gpt-4.1-mini,230,0,33,1,0,2,2,290,10,0,47,23,24,5,4,52,1.437,1.261,2.098,2.691,5.699,1019
+llama-3.3-70b,245,0,44,17,0,5,5,274,24,1,62,26,36,7,7,51,0.84,0.755,1.73,2.407,4.502,1084
+gpt-oss-120b,222,0,0,0,0,2,2,300,0,0,40,40,0,4,7,54,0.79,0.613,1.605,2.488,15.209,1026

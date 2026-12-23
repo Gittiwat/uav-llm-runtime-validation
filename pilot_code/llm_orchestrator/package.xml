@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>llm_orchestrator</name>
+  <version>0.1.0</version>
+  <description>
+    Mission orchestrator for the EGO-Swarm simulation. Allocates idle drones to
+    unvisited targets (Stage 1: Hungarian baseline; allocator is pluggable for a
+    future LLM layer) and publishes per-drone goals to the ego-planner.
+  </description>
+  <maintainer email="none@example.com">drone-llm</maintainer>
+  <license>MIT</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>python3-scipy</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <!-- LLM allocator (Stage 2): uses 'requests' (present); 'openai' SDK optional -->
+  <exec_depend>python3-requests</exec_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

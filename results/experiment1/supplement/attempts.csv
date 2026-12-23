@@ -1,0 +1,9 @@
+label,attempts,slots,failed_slots,reruns
+B1,150,140,0,10
+claude-sonnet-4.6,303,280,2,23
+deepseek-chat,297,280,1,17
+deepseek-v4-pro,303,280,0,23
+gpt-4.1-mini,302,280,1,22
+gpt-oss-120b,310,280,0,30
+llama-3.3-70b,334,280,13,54
+mistral-small-3.2,300,280,0,20

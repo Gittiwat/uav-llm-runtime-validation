@@ -9,8 +9,10 @@ Code and analysis are in the parent folder of this repository.
 | `experiment1_replay.zip` | Experiment 1, open-loop replay: 254 frozen states (`states.json`), all calls and raw replies |
 | `experiment1_illustration.zip` | Extra runs recorded for illustration, not part of the analysis |
 | `pilot_runs.zip` | Single-model pilot study, scenario S4. Its B1 runs give the non-inferiority margin of Experiment 1 |
+| `stage3_runs.zip` | Development stage before the pilot study, scenarios S0 to S3, 240 runs in two parts (`runs_full_p1`, `runs_full_p2`) with the joined tables in `runs_full`. Not reported in the paper |
 | `experiment2_runs.zip` | Experiment 2: 798 registered runs and their reruns, one folder per attempt |
 | `experiment2_mistral_arm.zip` | Exploratory arm with mistral-small-3.2, 120 runs, descriptive only |
+| `experiment2_prechecks.zip` | Smoke tests of the seven models (basis for excluding mistral-small-3.2), first trial runs, and system checks made before the campaign. Not part of the analysis |
 | `experiment2_scenes.zip` | The two scenes: point cloud maps, objects, targets, meshes, and the OpenStreetMap extract of the agricultural site |
 
 Main files in a run folder:

@@ -3,8 +3,8 @@
 # Data source: OpenStreetMap (ODbL). Google Maps content is NOT used.
 name: factory_hitech
 description: Factory buildings in an industrial estate, central Thailand
-center_lat: null  # withheld
-center_lon: null  # withheld
+center_lat: 0.0  # local origin, the real coordinates are withheld
+center_lon: 0.0
 size_x: 400.0
 size_y: 300.0
 z_max: 14.0

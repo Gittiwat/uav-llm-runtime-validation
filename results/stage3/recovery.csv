@@ -1,0 +1,25 @@
+part,series,key,n,median,q1,q3,med_diff,ci_lo,ci_hi,excluded_pairs
+A,S1_original,B1,13,22.3990,13.8010,35.0000,,,,
+A,S1_original,Proposed,10,29.3995,23.5500,41.9502,,,,
+A,S1_original,B2,16,34.8995,21.8500,51.3490,,,,
+A,S1_corrected,B1,20,21.0985,13.5005,33.2000,,,,
+A,S1_corrected,Proposed,19,27.6000,23.7000,44.3990,,,,
+A,S1_corrected,B2,20,26.3995,20.7490,43.8490,,,,
+A,S2,B1,20,36.3995,30.0505,48.5998,,,,
+A,S2,Proposed,20,53.9995,41.5000,72.5998,,,,
+A,S2,B2,20,47.6000,37.5497,54.4992,,,,
+A,S3,B1,12,14.0005,5.7490,27.1992,,,,
+A,S3,Proposed,12,16.5000,14.1015,38.5007,,,,
+A,S3,B2,12,23.2000,17.7500,51.7007,,,,
+B,S1_original,Proposed-B1,6,,,,5.9995,-10.4990,23.1010,"seed1(B1=NaN);seed2(B1=NaN);seed4(Proposed=NaN);seed8(Proposed=NaN);seed9(Proposed=NaN,B1=NaN);seed10(Proposed=NaN);seed12(Proposed=NaN,B1=NaN);seed13(B1=NaN);seed14(Proposed=NaN);seed15(Proposed=NaN);seed17(Proposed=NaN);seed18(Proposed=NaN);seed19(Proposed=NaN,B1=NaN);seed20(B1=NaN)"
+B,S1_original,B2-B1,9,,,,6.0000,-7.8000,66.4010,"seed1(B2=NaN,B1=NaN);seed2(B1=NaN);seed4(B2=NaN);seed6(B2 success=0);seed9(B1=NaN);seed12(B1=NaN);seed13(B1=NaN);seed14(B2=NaN);seed17(B2=NaN);seed19(B1=NaN);seed20(B1=NaN)"
+B,S1_original,Proposed-B2,8,,,,0.4005,-23.0000,5.6020,"seed1(B2=NaN);seed4(Proposed=NaN,B2=NaN);seed6(B2 success=0);seed8(Proposed=NaN);seed9(Proposed=NaN);seed10(Proposed=NaN);seed12(Proposed=NaN);seed14(Proposed=NaN,B2=NaN);seed15(Proposed=NaN);seed17(Proposed=NaN,B2=NaN);seed18(Proposed=NaN);seed19(Proposed=NaN)"
+B,S1_corrected,Proposed-B1,19,,,,10.0010,3.7990,15.6020,seed8(Proposed=NaN)
+B,S1_corrected,B2-B1,19,,,,9.0000,2.0000,14.9990,seed6(B2 success=0)
+B,S1_corrected,Proposed-B2,18,,,,5.3000,-3.6345,7.9000,seed6(B2 success=0);seed8(Proposed=NaN)
+B,S2,Proposed-B1,20,,,,10.2995,-0.6000,24.4995,
+B,S2,B2-B1,20,,,,8.2995,-4.4015,13.6010,
+B,S2,Proposed-B2,20,,,,4.4010,-0.4990,12.9995,
+B,S3,Proposed-B1,12,,,,7.3015,-9.9985,18.7995,"seed3(Proposed=NaN,B1=NaN);seed7(Proposed=NaN,B1=NaN);seed8(Proposed=NaN,B1=NaN);seed10(Proposed=NaN,B1=NaN);seed12(Proposed=NaN,B1=NaN);seed14(Proposed=NaN,B1=NaN);seed16(Proposed=NaN,B1=NaN);seed17(Proposed=NaN,B1=NaN)"
+B,S3,B2-B1,12,,,,5.6005,1.5005,38.2005,"seed3(B2=NaN,B1=NaN);seed7(B2=NaN,B1=NaN);seed8(B2=NaN,B1=NaN);seed10(B2=NaN,B1=NaN);seed12(B2=NaN,B1=NaN);seed14(B2=NaN,B1=NaN);seed16(B2=NaN,B1=NaN);seed17(B2=NaN,B1=NaN)"
+B,S3,Proposed-B2,12,,,,-2.2000,-26.3995,1.7995,"seed3(Proposed=NaN,B2=NaN);seed7(Proposed=NaN,B2=NaN);seed8(Proposed=NaN,B2=NaN);seed10(Proposed=NaN,B2=NaN);seed12(Proposed=NaN,B2=NaN);seed14(Proposed=NaN,B2=NaN);seed16(Proposed=NaN,B2=NaN);seed17(Proposed=NaN,B2=NaN)"

@@ -1,0 +1,533 @@
+diff --git a/src/planner/plan_manage/launch/advanced_param.launch.py b/src/planner/plan_manage/launch/advanced_param.launch.py
+index 3f68e46..a985ce8 100755
+--- a/src/planner/plan_manage/launch/advanced_param.launch.py
++++ b/src/planner/plan_manage/launch/advanced_param.launch.py
+@@ -11,6 +11,10 @@ def generate_launch_description():
+     map_size_z = LaunchConfiguration('map_size_z_', default=5.0)
+     
+     odometry_topic = LaunchConfiguration('odometry_topic', default='odom')
++    # External manual-goal topic. Default keeps original global /move_base_simple/goal;
++    # swarm passes a per-drone value (e.g. /drone_0/goal) for individual addressing.
++    goal_topic = LaunchConfiguration('goal_topic', default='/move_base_simple/goal')
++    goal_topic_arg = DeclareLaunchArgument('goal_topic', default_value='/move_base_simple/goal', description='Manual-goal topic remapped from /move_base_simple/goal')
+     camera_pose_topic = LaunchConfiguration('camera_pose_topic', default='camera_pose')
+     depth_topic = LaunchConfiguration('depth_topic', default='depth_image')
+     cloud_topic = LaunchConfiguration('cloud_topic', default='cloud')
+@@ -94,6 +98,7 @@ def generate_launch_description():
+         output='screen',
+         remappings=[
+             ('odom_world', ['drone_', drone_id, '_', odometry_topic]),
++            ('/move_base_simple/goal', goal_topic),
+             ('planning/bspline', ['drone_', drone_id, '_planning/bspline']),
+             ('planning/data_display', ['drone_', drone_id, '_planning/data_display']),
+             ('planning/broadcast_bspline_from_planner', '/broadcast_bspline'),
+@@ -214,6 +219,7 @@ def generate_launch_description():
+     ld.add_action(map_size_y_arg)
+     ld.add_action(map_size_z_arg)
+     ld.add_action(odometry_topic_arg)
++    ld.add_action(goal_topic_arg)
+     ld.add_action(camera_pose_topic_arg)
+     ld.add_action(depth_topic_arg)
+     ld.add_action(cloud_topic_arg)
+diff --git a/src/planner/plan_manage/launch/run_in_sim_manual.launch.py b/src/planner/plan_manage/launch/run_in_sim_manual.launch.py
+new file mode 100644
+index 0000000..b76e88d
+--- /dev/null
++++ b/src/planner/plan_manage/launch/run_in_sim_manual.launch.py
+@@ -0,0 +1,106 @@
++import os
++from launch import LaunchDescription
++from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
++from launch.substitutions import LaunchConfiguration
++from launch_ros.actions import Node
++from launch.launch_description_sources import PythonLaunchDescriptionSource
++from ament_index_python.packages import get_package_share_directory
++
++# Per-drone launch สำหรับ "manual goal" mode (flight_type=1).
++# โดรนแต่ละตัวจะรอ goal ที่ topic /drone_<id>/goal (geometry_msgs/PoseStamped)
++# แทนที่จะบิน preset waypoint อัตโนมัติ -> เหมาะกับชั้น LLM ที่สั่งทีละตัว
++
++def generate_launch_description():
++    map_size_x = LaunchConfiguration('map_size_x', default=42.0)
++    map_size_y = LaunchConfiguration('map_size_y', default=30.0)
++    map_size_z = LaunchConfiguration('map_size_z', default=5.0)
++    init_x = LaunchConfiguration('init_x', default=0.0)
++    init_y = LaunchConfiguration('init_y', default=0.0)
++    init_z = LaunchConfiguration('init_z', default=0.0)
++    drone_id = LaunchConfiguration('drone_id', default=0)
++    odom_topic = LaunchConfiguration('odom_topic', default='visual_slam/odom')
++    obj_num = LaunchConfiguration('obj_num', default=10)
++
++    map_size_x_cmd = DeclareLaunchArgument('map_size_x', default_value=map_size_x)
++    map_size_y_cmd = DeclareLaunchArgument('map_size_y', default_value=map_size_y)
++    map_size_z_cmd = DeclareLaunchArgument('map_size_z', default_value=map_size_z)
++    init_x_cmd = DeclareLaunchArgument('init_x', default_value=init_x)
++    init_y_cmd = DeclareLaunchArgument('init_y', default_value=init_y)
++    init_z_cmd = DeclareLaunchArgument('init_z', default_value=init_z)
++    drone_id_cmd = DeclareLaunchArgument('drone_id', default_value=drone_id)
++    odom_topic_cmd = DeclareLaunchArgument('odom_topic', default_value=odom_topic)
++    obj_num_cmd = DeclareLaunchArgument('obj_num', default_value=obj_num)
++
++    use_dynamic = LaunchConfiguration('use_dynamic', default=True)
++    use_dynamic_cmd = DeclareLaunchArgument('use_dynamic', default_value=use_dynamic)
++
++    # Include advanced parameters -> flight_type=1 + per-drone goal topic
++    advanced_param_include = IncludeLaunchDescription(
++        PythonLaunchDescriptionSource(os.path.join(
++            get_package_share_directory('ego_planner'), 'launch', 'advanced_param.launch.py')),
++        launch_arguments={
++            'drone_id': drone_id,
++            'map_size_x_': map_size_x,
++            'map_size_y_': map_size_y,
++            'map_size_z_': map_size_z,
++            'odometry_topic': odom_topic,
++            'obj_num_set': obj_num,
++            'camera_pose_topic': 'pcl_render_node/camera_pose',
++            'depth_topic': 'pcl_render_node/depth',
++            'cloud_topic': 'pcl_render_node/cloud',
++            'cx': str(321.04638671875),
++            'cy': str(243.44969177246094),
++            'fx': str(387.229248046875),
++            'fy': str(387.229248046875),
++            'max_vel': str(2.0),
++            'max_acc': str(3.0),
++            'planning_horizon': str(7.5),
++            'use_distinctive_trajs': 'True',
++            # --- key changes ---
++            'flight_type': str(1),                              # MANUAL_TARGET: รอ goal จาก topic
++            'goal_topic': ['/drone_', drone_id, '/goal'],       # per-drone goal channel
++        }.items()
++    )
++
++    traj_server_node = Node(
++        package='ego_planner',
++        executable='traj_server',
++        name=['drone_', drone_id, '_traj_server'],
++        output='screen',
++        remappings=[
++            ('position_cmd', ['drone_', drone_id, '_planning/pos_cmd']),
++            ('planning/bspline', ['drone_', drone_id, '_planning/bspline'])
++        ],
++        parameters=[{'traj_server/time_forward': 1.0}]
++    )
++
++    simulator_include = IncludeLaunchDescription(PythonLaunchDescriptionSource(
++        os.path.join(get_package_share_directory('ego_planner'), 'launch', 'simulator.launch.py')),
++        launch_arguments={
++            'use_dynamic_cmd': use_dynamic,
++            'drone_id': drone_id,
++            'map_size_x_': map_size_x,
++            'map_size_y_': map_size_y,
++            'map_size_z_': map_size_z,
++            'init_x_': init_x,
++            'init_y_': init_y,
++            'init_z_': init_z,
++            'odometry_topic': odom_topic
++        }.items()
++    )
++
++    ld = LaunchDescription()
++    ld.add_action(map_size_x_cmd)
++    ld.add_action(map_size_y_cmd)
++    ld.add_action(map_size_z_cmd)
++    ld.add_action(init_x_cmd)
++    ld.add_action(init_y_cmd)
++    ld.add_action(init_z_cmd)
++    ld.add_action(drone_id_cmd)
++    ld.add_action(odom_topic_cmd)
++    ld.add_action(obj_num_cmd)
++    ld.add_action(use_dynamic_cmd)
++    ld.add_action(advanced_param_include)
++    ld.add_action(traj_server_node)
++    ld.add_action(simulator_include)
++    return ld
+diff --git a/src/planner/plan_manage/launch/single_run_manual.launch.py b/src/planner/plan_manage/launch/single_run_manual.launch.py
+new file mode 100644
+index 0000000..2b60421
+--- /dev/null
++++ b/src/planner/plan_manage/launch/single_run_manual.launch.py
+@@ -0,0 +1,190 @@
++import os
++from launch import LaunchDescription
++from launch.actions import DeclareLaunchArgument
++from launch.substitutions import LaunchConfiguration
++from launch_ros.actions import Node
++from launch.actions import IncludeLaunchDescription
++from launch.launch_description_sources import PythonLaunchDescriptionSource
++from ament_index_python.packages import get_package_share_directory
++from launch.substitutions import PythonExpression
++from launch.conditions import IfCondition, UnlessCondition
++
++def generate_launch_description():
++    # 定义参数的 LaunchConfiguration
++    obj_num = LaunchConfiguration('obj_num', default=10)
++    drone_id = LaunchConfiguration('drone_id', default=0)
++    
++    map_size_x = LaunchConfiguration('map_size_x', default = 50.0)
++    map_size_y = LaunchConfiguration('map_size_y', default = 25.0)
++    map_size_z = LaunchConfiguration('map_size_z', default = 2.0)
++    odom_topic = LaunchConfiguration('odom_topic', default = 'visual_slam/odom')
++    
++    
++    # 声明全局参数
++    obj_num_cmd = DeclareLaunchArgument('obj_num', default_value=obj_num, description='Number of objects')
++    drone_id_cmd = DeclareLaunchArgument('drone_id', default_value=drone_id, description='Drone ID')
++    
++    map_size_x_cmd = DeclareLaunchArgument('map_size_x', default_value=map_size_x, description='Map size along x')
++    map_size_y_cmd = DeclareLaunchArgument('map_size_y', default_value=map_size_y, description='Map size along y')
++    map_size_z_cmd = DeclareLaunchArgument('map_size_z', default_value=map_size_z, description='Map size along z')
++    odom_topic_cmd = DeclareLaunchArgument('odom_topic', default_value=odom_topic, description='Odometry topic')
++
++    # 地图属性以及是否使用动力学仿真
++    use_mockamap = LaunchConfiguration('use_mockamap', default=False) # map_generator or mockamap 
++    
++    use_mockamap_cmd = DeclareLaunchArgument('use_mockamap', default_value=use_mockamap, description='Choose map type, map_generator or mockamap')
++    
++    use_dynamic = LaunchConfiguration('use_dynamic', default=False)  
++    use_dynamic_cmd = DeclareLaunchArgument('use_dynamic', default_value=use_dynamic, description='Use Drone Simulation Considering Dynamics or Not')
++    
++    # map
++    map_generator_node = Node(
++        package='map_generator',
++        executable='random_forest',
++        name='random_forest',
++        output='screen',
++        parameters=[
++            {'map/x_size': 26.0},
++            {'map/y_size': 20.0},
++            {'map/z_size': 3.0},
++            {'map/resolution': 0.1},
++            {'ObstacleShape/seed': 1.0},
++            {'map/obs_num': 250},
++            {'ObstacleShape/lower_rad': 0.5},
++            {'ObstacleShape/upper_rad': 0.7},
++            {'ObstacleShape/lower_hei': 0.0},
++            {'ObstacleShape/upper_hei': 3.0},
++            {'map/circle_num': 250},
++            {'ObstacleShape/radius_l': 0.7},
++            {'ObstacleShape/radius_h': 0.5},
++            {'ObstacleShape/z_l': 0.7},
++            {'ObstacleShape/z_h': 0.8},
++            {'ObstacleShape/theta': 0.5},
++            {'pub_rate': 1.0},
++            {'min_distance': 0.8}
++        ],
++        condition = UnlessCondition(use_mockamap)
++    )
++
++    mockamap_node = Node(
++        package='mockamap',
++        executable='mockamap_node',
++        name='mockamap_node',
++        output='screen',
++        remappings=[
++            ('/mock_map', '/map_generator/global_cloud')
++        ],
++        parameters=[
++            {'seed': 127},
++            {'update_freq': 0.5},
++            {'resolution': 0.1},
++            {'x_length': PythonExpression(['int(', map_size_x, ')'])},
++            {'y_length': PythonExpression(['int(', map_size_y, ')'])},
++            {'z_length': PythonExpression(['int(', map_size_z, ')'])},
++            {'type': 1},
++            {'complexity': 0.05},
++            {'fill': 0.12},
++            {'fractal': 1},
++            {'attenuation': 0.1}
++        ],
++        condition = IfCondition(use_mockamap)
++    )
++    
++    # Include advanced parameters
++    advanced_param_include = IncludeLaunchDescription(
++        PythonLaunchDescriptionSource(os.path.join(
++            get_package_share_directory('ego_planner'), 'launch', 'advanced_param.launch.py')),
++        launch_arguments={
++            'drone_id': drone_id,
++            'map_size_x_': map_size_x,
++            'map_size_y_': map_size_y,
++            'map_size_z_': map_size_z,
++            'odometry_topic': odom_topic,
++            'obj_num_set': obj_num,
++            
++            'camera_pose_topic': 'pcl_render_node/camera_pose',
++            'depth_topic': 'pcl_render_node/depth',
++            'cloud_topic': 'pcl_render_node/cloud',
++            
++            'cx': str(321.04638671875),
++            'cy': str(243.44969177246094),
++            'fx': str(387.229248046875),
++            'fy': str(387.229248046875),
++            'max_vel': str(2.0),
++            'max_acc': str(6.0),
++            'planning_horizon': str(7.5),
++            'use_distinctive_trajs': 'True',
++            'flight_type': str(1),
++            'point_num': str(4),
++            'point0_x': str(15.0),
++            'point0_y': str(0.0),
++            'point0_z': str(1.0),
++            
++            'point1_x': str(-15.0),
++            'point1_y': str(0.0),
++            'point1_z': str(1.0),
++            
++            'point2_x': str(15.0),
++            'point2_y': str(0.0),
++            'point2_z': str(1.0),
++            
++            'point3_x': str(-15.0),
++            'point3_y': str(0.0),
++            'point3_z': str(1.0),
++            
++            'point4_x': str(15.0),
++            'point4_y': str(0.0),
++            'point4_z': str(1.0),
++        }.items()
++    )
++    
++    # Trajectory server node
++    traj_server_node = Node(
++        package='ego_planner',
++        executable='traj_server',
++        name=['drone_', drone_id, '_traj_server'],
++        output='screen',
++        remappings=[
++            ('position_cmd', ['drone_', drone_id, '_planning/pos_cmd']),
++            ('planning/bspline', ['drone_', drone_id, '_planning/bspline'])
++        ],
++        parameters=[
++            {'traj_server/time_forward': 1.0}
++        ]
++    )
++    
++    # Include simulator 
++    simulator_include = IncludeLaunchDescription(PythonLaunchDescriptionSource(
++        os.path.join(get_package_share_directory('ego_planner'), 'launch', 'simulator.launch.py')),
++        launch_arguments={
++            'use_dynamic': use_dynamic,
++            'drone_id': drone_id,
++            'map_size_x_': map_size_x,
++            'map_size_y_': map_size_y,
++            'map_size_z_': map_size_z,
++            'init_x_': str(-15.0),
++            'init_y_': str(0.0),
++            'init_z_': str(0.1),
++            'odometry_topic': odom_topic
++        }.items()
++    )
++    
++    ld = LaunchDescription()
++        
++    ld.add_action(map_size_x_cmd)
++    ld.add_action(map_size_y_cmd)
++    ld.add_action(map_size_z_cmd)
++    ld.add_action(odom_topic_cmd)
++    ld.add_action(obj_num_cmd)
++    ld.add_action(drone_id_cmd)
++    ld.add_action(use_dynamic_cmd)
++    ld.add_action(use_mockamap_cmd)
++
++    # 添加 Map Generator 节点
++    ld.add_action(map_generator_node)
++    ld.add_action(mockamap_node)
++    ld.add_action(advanced_param_include)
++    ld.add_action(traj_server_node)
++    ld.add_action(simulator_include)
++
++    return ld
+\ No newline at end of file
+diff --git a/src/planner/plan_manage/launch/swarm_manual.launch.py b/src/planner/plan_manage/launch/swarm_manual.launch.py
+new file mode 100644
+index 0000000..7cbc4b8
+--- /dev/null
++++ b/src/planner/plan_manage/launch/swarm_manual.launch.py
+@@ -0,0 +1,113 @@
++import os
++from launch import LaunchDescription
++from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
++from launch.substitutions import LaunchConfiguration, PythonExpression
++from launch.launch_description_sources import PythonLaunchDescriptionSource
++from launch.conditions import IfCondition, UnlessCondition
++from launch_ros.actions import Node
++from launch_ros.parameter_descriptions import ParameterValue
++from ament_index_python.packages import get_package_share_directory
++
++# Swarm แบบ "manual goal": ทุกโดรน flight_type=1 รอ goal ที่ /drone_<id>/goal
++# ใช้สำหรับให้ชั้นภายนอก (LLM) สั่งเป้าหมายรายตัว
++# ปรับจำนวนโดรน: ros2 launch ego_planner swarm_manual.launch.py num_drones:=3
++
++DRONE_CONFIGS = [
++    {'drone_id': 0, 'init_x': -20.0, 'init_y': -9.0, 'init_z': 0.1},
++    {'drone_id': 1, 'init_x': -20.0, 'init_y': -7.0, 'init_z': 0.1},
++    {'drone_id': 2, 'init_x': -20.0, 'init_y': -5.0, 'init_z': 0.1},
++    {'drone_id': 3, 'init_x': -20.0, 'init_y': -3.0, 'init_z': 0.1},
++    {'drone_id': 4, 'init_x': -20.0, 'init_y': -1.0, 'init_z': 0.1},
++    {'drone_id': 5, 'init_x': -20.0, 'init_y': 1.0,  'init_z': 0.1},
++    {'drone_id': 6, 'init_x': -20.0, 'init_y': 3.0,  'init_z': 0.1},
++    {'drone_id': 7, 'init_x': -20.0, 'init_y': 5.0,  'init_z': 0.1},
++    {'drone_id': 8, 'init_x': -20.0, 'init_y': 7.0,  'init_z': 0.1},
++    {'drone_id': 9, 'init_x': -20.0, 'init_y': 9.0,  'init_z': 0.1},
++]
++
++
++def spawn_drones(context):
++    num = int(LaunchConfiguration('num_drones').perform(context))
++    map_size_x = LaunchConfiguration('map_size_x')
++    map_size_y = LaunchConfiguration('map_size_y')
++    map_size_z = LaunchConfiguration('map_size_z')
++    odom_topic = LaunchConfiguration('odom_topic')
++    run_manual = os.path.join(get_package_share_directory('ego_planner'),
++                              'launch', 'run_in_sim_manual.launch.py')
++    actions = []
++    for cfg in DRONE_CONFIGS[:num]:
++        actions.append(IncludeLaunchDescription(
++            PythonLaunchDescriptionSource(run_manual),
++            launch_arguments={
++                'drone_id': str(cfg['drone_id']),
++                'init_x': str(cfg['init_x']),
++                'init_y': str(cfg['init_y']),
++                'init_z': str(cfg['init_z']),
++                'map_size_x': map_size_x,
++                'map_size_y': map_size_y,
++                'map_size_z': map_size_z,
++                'odom_topic': odom_topic,
++            }.items()
++        ))
++    return actions
++
++
++def generate_launch_description():
++    map_size_x = LaunchConfiguration('map_size_x', default=42.0)
++    map_size_y = LaunchConfiguration('map_size_y', default=30.0)
++    map_size_z = LaunchConfiguration('map_size_z', default=5.0)
++    odom_topic = LaunchConfiguration('odom_topic', default='visual_slam/odom')
++    use_mockamap = LaunchConfiguration('use_mockamap', default=False)
++    num_drones = LaunchConfiguration('num_drones', default=10)
++    # Stage 3: obstacle-map RNG seed (per-run map = run seed). Default 1.0 keeps
++    # the original fixed map for legacy launches.
++    map_seed = LaunchConfiguration('map_seed', default=1.0)
++
++    map_size_x_cmd = DeclareLaunchArgument('map_size_x', default_value=map_size_x)
++    map_size_y_cmd = DeclareLaunchArgument('map_size_y', default_value=map_size_y)
++    map_size_z_cmd = DeclareLaunchArgument('map_size_z', default_value=map_size_z)
++    odom_topic_cmd = DeclareLaunchArgument('odom_topic', default_value=odom_topic)
++    use_mockamap_cmd = DeclareLaunchArgument('use_mockamap', default_value=use_mockamap)
++    num_drones_cmd = DeclareLaunchArgument('num_drones', default_value=num_drones,
++                                           description='How many drones to spawn (1-10)')
++
++    map_generator_node = Node(
++        package='map_generator', executable='random_forest', name='random_forest', output='screen',
++        parameters=[
++            {'map/x_size': 36.0}, {'map/y_size': 20.0}, {'map/z_size': 3.0}, {'map/resolution': 0.1},
++            {'ObstacleShape/seed': ParameterValue(map_seed, value_type=float)},
++            {'map/obs_num': 200},
++            {'ObstacleShape/lower_rad': 0.5}, {'ObstacleShape/upper_rad': 0.7},
++            {'ObstacleShape/lower_hei': 0.0}, {'ObstacleShape/upper_hei': 3.0},
++            {'map/circle_num': 200},
++            {'ObstacleShape/radius_l': 0.7}, {'ObstacleShape/radius_h': 0.5},
++            {'ObstacleShape/z_l': 0.7}, {'ObstacleShape/z_h': 0.8}, {'ObstacleShape/theta': 0.5},
++            {'sensing/radius': 5.0}, {'sensing/rate': 1.0}, {'min_distance': 1.2}
++        ],
++        condition=UnlessCondition(use_mockamap)
++    )
++
++    mockamap_node = Node(
++        package='mockamap', executable='mockamap_node', name='mockamap_node', output='screen',
++        remappings=[('/mock_map', '/map_generator/global_cloud')],
++        parameters=[
++            {'seed': 127}, {'update_freq': 0.5}, {'resolution': 0.1},
++            {'x_length': PythonExpression(['int(', map_size_x, ')'])},
++            {'y_length': PythonExpression(['int(', map_size_y, ')'])},
++            {'z_length': PythonExpression(['int(', map_size_z, ')'])},
++            {'type': 1}, {'complexity': 0.05}, {'fill': 0.12}, {'fractal': 1}, {'attenuation': 0.1}
++        ],
++        condition=IfCondition(use_mockamap)
++    )
++
++    ld = LaunchDescription()
++    ld.add_action(map_size_x_cmd)
++    ld.add_action(map_size_y_cmd)
++    ld.add_action(map_size_z_cmd)
++    ld.add_action(odom_topic_cmd)
++    ld.add_action(use_mockamap_cmd)
++    ld.add_action(num_drones_cmd)
++    ld.add_action(map_generator_node)
++    ld.add_action(mockamap_node)
++    ld.add_action(OpaqueFunction(function=spawn_drones))
++    return ld
+diff --git a/src/planner/plan_manage/src/ego_replan_fsm.cpp b/src/planner/plan_manage/src/ego_replan_fsm.cpp
+index 78d5eee..f121261 100755
+--- a/src/planner/plan_manage/src/ego_replan_fsm.cpp
++++ b/src/planner/plan_manage/src/ego_replan_fsm.cpp
+@@ -207,15 +207,28 @@ namespace ego_planner
+       /*** FSM状态转换 ***/
+       if (exec_state_ == WAIT_TARGET)
+         changeFSMExecState(GEN_NEW_TRAJ, "TRIG");
+-      else
+-      {
+-        while (exec_state_ != EXEC_TRAJ)
+-        {
+-          rclcpp::spin_some(node_);
+-          std::this_thread::sleep_for(std::chrono::milliseconds(1));
+-        }
++      else if (exec_state_ == EXEC_TRAJ)
++      {
++        // ROS2 fix (nested-executor crash): the old code busy-waited here with
++        // rclcpp::spin_some(node_) until the FSM settled at EXEC_TRAJ, then forced a
++        // REPLAN. But this callback already runs INSIDE the main single-threaded
++        // executor (rclcpp::spin in ego_planner_node.cpp), so spin_some() re-adds the
++        // same node to a second executor and rclcpp aborts with
++        // "already added to an executor" -> SIGABRT.
++        // No executor pumping is needed: waypointCallback and execFSMCallback are
++        // mutually exclusive under SingleThreadedExecutor, so we hand the target off
++        // directly. The new goal is already in global_data_.global_traj_ (planGlobalTraj
++        // above); have_new_target_ (set above) forces a fresh poly-init in
++        // callReboundReplan. The next exec_timer_ tick (10 ms) replans from the current
++        // trajectory toward the new goal — same end state as before, without blocking.
+         changeFSMExecState(REPLAN_TRAJ, "TRIG");
+       }
++      // else: a plan cycle is already pending (GEN_NEW_TRAJ / REPLAN_TRAJ /
++      // SEQUENTIAL_START). Leave it — getLocalTarget() reads the updated global
++      // trajectory, so that pending plan already targets the new goal; forcing
++      // REPLAN_TRAJ here could replan from a not-yet-existing current trajectory
++      // (exactly what the original EXEC_TRAJ wait guarded against). have_new_target_
++      // stays set until consumed.
+ 
+       visualization_->displayGlobalPathList(gloabl_traj, 0.1, 0);
+     }
+diff --git a/src/uav_simulator/map_generator/src/random_forest_sensing.cpp b/src/uav_simulator/map_generator/src/random_forest_sensing.cpp
+index cc39870..00f0f7f 100755
+--- a/src/uav_simulator/map_generator/src/random_forest_sensing.cpp
++++ b/src/uav_simulator/map_generator/src/random_forest_sensing.cpp
+@@ -425,6 +425,10 @@ int main(int argc, char **argv)
+     node->declare_parameter("ObstacleShape/z_l", 7.0);
+     node->declare_parameter("ObstacleShape/z_h", 7.0);
+     node->declare_parameter("ObstacleShape/theta", 7.0);
++    // Stage 3: deterministic obstacle map. Declared as double to match the
++    // launch file, which passes ObstacleShape/seed as a float. <0 => legacy
++    // random (rd()); >=0 => reproducible map keyed on the run seed.
++    node->declare_parameter("ObstacleShape/seed", -1.0);
+ 
+     node->declare_parameter("sensing/radius", 10.0);
+     node->declare_parameter("sensing/rate", 10.0);
+@@ -465,9 +469,15 @@ int main(int argc, char **argv)
+     rclcpp::sleep_for(std::chrono::milliseconds(500));
+ 
+     // 初始化随机数生成器
+-    unsigned int seed = rd();
+-    // unsigned int seed = 2433201515;
+-    std::cout << "seed=" << seed << std::endl;
++    // Stage 3: use the run-seed param when provided (>=0) for a reproducible
++    // map; fall back to hardware entropy (legacy behaviour) when it is <0.
++    double seed_param = -1.0;
++    node->get_parameter("ObstacleShape/seed", seed_param);
++    unsigned int seed = (seed_param >= 0.0)
++        ? static_cast<unsigned int>(seed_param)
++        : rd();
++    std::cout << "map seed=" << seed
++              << " (param=" << seed_param << ")" << std::endl;
+     eng.seed(seed);
+ 
+     // 生成随机地图

@@ -1,0 +1,19 @@
+# --- build artifacts (colcon; these live at workspace root, listed for safety) ---
+install/
+build/
+log/
+
+# --- Python ---
+__pycache__/
+*.pyc
+*.egg-info/
+
+# --- run outputs (data, not source) ---
+*.csv
+*.log
+runs/
+raw_llm/
+
+# --- secrets: NEVER commit ---
+*.key
+.openrouter_key

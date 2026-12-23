@@ -1,11 +1,17 @@
-numpy
-scipy
-pandas
-PyYAML
-matplotlib
-# tests and scene tools
+# Python 3.10 to 3.13. NumPy, SciPy, pandas, matplotlib and openai are the versions recorded for Experiment 1.
+numpy==2.2.6
+scipy==1.15.3
+pandas==2.3.1
+matplotlib==3.10.5
+PyYAML>=5.4.1
+# rebuilding the scenes, reference tours, sensitivity analyses
+shapely==2.1.2
+ortools==9.15.6755
+pyproj==3.7.1
+trimesh
+mapbox-earcut
+# tests
 pytest
-shapely
-ortools
 # only for new model calls
-openai
+openai==2.43.0
+requests>=2.25.1

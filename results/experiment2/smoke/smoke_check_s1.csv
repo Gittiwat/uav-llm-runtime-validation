@@ -1,0 +1,8 @@
+slug,runs,complete,ok_calls,calls,timeout_pct,parse_shape_pct,cut_attempts,cut_calls,transport_errors,transport_pct,pause_cap,primary,primary_served,wall_s_mean,result,failed_rules,n_runs_required,smoke_dirs,prompt_hashes
+claude-sonnet-4.6,2,2,27,27,0.0,0.0,0,0,0,0.0,0,Anthropic,27,612.5,PASS,,2,realmap/smoke_runs/s1/smoke,83c771cd691b
+deepseek-chat,2,2,29,30,0.0,3.3,0,0,0,0.0,0,StreamLake,28,642.5,PASS,,2,realmap/smoke_runs/s1/smoke,83c771cd691b
+deepseek-v4-pro,2,2,27,27,0.0,0.0,0,0,0,0.0,0,StreamLake,27,658.4,PASS,,2,realmap/smoke_runs/s1/smoke,83c771cd691b
+gpt-4.1-mini,2,2,28,28,0.0,0.0,0,0,0,0.0,0,OpenAI,28,604.3,PASS,,2,realmap/smoke_runs/s1/smoke,83c771cd691b
+gpt-oss-120b,2,2,27,27,0.0,0.0,0,0,0,0.0,0,Cerebras,27,575.5,PASS,,2,realmap/smoke_runs/s1/smoke,83c771cd691b
+llama-3.3-70b,2,2,31,31,0.0,0.0,0,0,0,0.0,0,CoreWeave,31,770.1,PASS,,2,realmap/smoke_runs/s1/smoke,83c771cd691b
+mistral-small-3.2,2,2,27,27,0.0,0.0,0,0,0,0.0,0,Mistral,0,740.4,FAIL,3 primary provider Mistral served no call,2,realmap/smoke_runs/s1/smoke,83c771cd691b

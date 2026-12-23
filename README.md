@@ -11,6 +11,18 @@ proposal on the state sent to the model (Check 1) and again on the current state
 EGO-Swarm). No real drone was flown.
 
 The raw run logs and model replies are in `data_archives/`, described in `data_archives/README_DATA.md`.
+**`REPRODUCE.md` gives the commands for every stage, from the archived data and from new simulations.**
+
+## Stages of the study
+
+| Stage | Purpose | In the paper | Code | Data | Results |
+|---|---|---|---|---|---|
+| 1 | Hungarian baseline, one mission | No (development) | `stage1_2_code/` | `results/stage1_2/` | the same files |
+| 2 | First LLM missions with and without the safety layer | No (development) | `stage1_2_code/` | `results/stage1_2/` | the same files |
+| 3 | Unexpected events S0 to S3, one model, 240 runs | No (development) | `stage3_code/` | `stage3_runs.zip` | `results/stage3/` |
+| 4 | Range limits (S4), one model, 180 runs | Pilot study | `pilot_code/` | `pilot_runs.zip` | `results/pilot/` |
+| 5 | Seven models, 2,100 runs, and replay | Experiment 1 | `stage5_code/` | `experiment1_*.zip` | `results/experiment1/` |
+| 6 | Two OpenStreetMap scenes, 798 runs | Experiment 2 | `realmap/`, `stage5_code/` | `experiment2_*.zip` | `results/experiment2/` |
 
 ## Names used in the code
 
@@ -30,6 +42,8 @@ the fallback, `B2` is the LLM without the layer.
 
 | Path | Contents |
 |---|---|
+| `REPRODUCE.md` | Commands, software versions, run times and expected differences |
+| `stage1_2_code/`, `stage3_code/`, `pilot_code/` | The versions of the ROS 2 package used in Stages 1 to 4, with their analysis scripts |
 | `stage5_code/llm_orchestrator/` | ROS 2 package: orchestrator, allocators, safety layer, prompts P0 to P5 (`llm_orchestrator/prompts.py`), campaign and replay scripts, analysis, tests |
 | `stage5_code/llm_orchestrator/docs/PREREG_stage5.md` | Analysis plan of Experiment 1 with its amendment and deviations (in Thai) |
 | `realmap/real_map/` | ROS 2 package: scene publisher, A* waypoint relay, loggers, launch files |
@@ -37,63 +51,48 @@ the fallback, `B2` is the LLM without the layer.
 | `realmap/analysis/` | Registered analysis of Experiment 2 (Python and R) |
 | `realmap/docs/` | Registered design document of Experiment 2 (in Thai, OSF registration P86m7) |
 | `realmap/registration/` | `freeze.json` (SHA-256 of every registered file) and the frozen run order |
+| `realmap/raw/`, `realmap/osm2scene.py` | Map extracts and the script that builds the scenes from them |
 | `realmap/scenes/` | Scene definitions; the point cloud maps are in `data_archives/experiment2_scenes.zip` |
-| `data_archives/` | Run logs, model replies, frozen states and scenes (7 zip files, 54 MB) |
+| `data_archives/` | Run logs, model replies, frozen states and scenes (9 zip files, 61 MB) |
 | `results/` | Tables and text reports that the paper cites |
 | `figures/` | Plotting scripts |
-| `third_party/ego_swarm/` | Original and patched EGO-Swarm files and the launch files used |
+| `third_party/ego_swarm/` | Patches for EGO-Swarm, the changed planner files of each experiment and the launch files used |
+| `tools/` | Helper that prepares Experiment 2 on a new machine |
 
-## Reproduce the analysis
+## Quick check
 
-Unpack the archives into `data/`. On Windows use a short folder path, because some file names are long.
+These commands repeat the main tables of both experiments from the archived runs in about two minutes. No simulator
+and no API key are needed. On Windows use Git Bash and a short folder path, because some file names are long.
 
 ```bash
-mkdir data && (cd data && for f in ../data_archives/*.zip; do unzip -q "$f"; done)
 pip install -r requirements.txt
+mkdir -p data && for f in data_archives/*.zip; do unzip -q -o "$f" -d data; done
 P=stage5_code/llm_orchestrator
-
-# Experiment 1, closed loop (about half a minute)
-python $P/analysis/analyze_stage5.py --config $P/config/stage5.yaml \
-    --runs data/experiment1_runs/runs_s5 --stage4-b1 data/pilot_runs/runs_s4_full \
-    --out out/exp1 --skip-replay
-
-# Experiment 1, open-loop replay
-python $P/analysis/analyze_stage5.py --config $P/config/stage5.yaml \
-    --runs data/experiment1_replay/runs_s5 --out out/exp1_replay --skip-partA
-
-# Experiment 2 (about half a minute)
+python $P/analysis/analyze_stage5.py --config $P/config/stage5.yaml --runs data/experiment1_runs/runs_s5 \
+    --stage4-b1 data/pilot_runs/runs_s4_full --out out/exp1 --skip-replay
 python realmap/analysis/stage6_analysis.py --runs data/experiment2_runs/stage6_runs \
     --run-order realmap/registration/run_order.csv --config $P/config/stage5.yaml --stage5-pkg $P \
     --mtsp results/experiment2/mtsp/mtsp_reference.csv --out out/exp2
-
-# Experiment 2, number of targets (R with geepack, logistf, saws, clubSandwich)
-Rscript realmap/analysis/hr2.R out/exp2
 ```
 
-These Python commands were run on this release with Python 3.13.5, NumPy 2.3.5, SciPy 1.16.1 and pandas 2.3.3.
-All tables of Experiment 2 and the replay matched the files in `results/`. For the closed-loop runs of
-Experiment 1 the outcomes, tests and margins matched. Two latency columns differed by at most 0.0001 s, and
-the `cluster bootstrap by run` intervals in the text report differed slightly, because they depend on the order
-in which the operating system lists the run folders. The R step was not rerun for this release. The versions
-used for the paper are given in the paper.
+Compare (`diff --strip-trailing-cr`) `out/exp1` with `results/experiment1/` and `out/exp2` with `results/experiment2/analysis/`. `REPRODUCE.md` covers
+the other stages, the R test, the figures, the simulation and the small differences that can appear.
 
-## Run the simulation
-
-This needs Ubuntu 22.04, ROS 2 Humble and [EGO-Swarm](https://github.com/ZJU-FAST-Lab/ego-planner-swarm) with the
-files in `third_party/ego_swarm/patched/`, and an OpenRouter key in the environment variable
-`OPENROUTER_API_KEY`. No key is included. `stage5_code/llm_orchestrator/HOWTO_stage5.md` gives the original
-steps (in Thai). Hosted models change, so new calls may not repeat the published replies.
+New simulations need Ubuntu 22.04, ROS 2 Humble and EGO-Swarm with the patches in `third_party/ego_swarm/patches/`. New model
+calls need an OpenRouter key; none is included. Hosted models change, so new calls may not repeat the published replies.
 
 ## What is withheld or changed
 
-- The name and coordinates of the industrial site are withheld. Its scene is given in local coordinates.
+- The name and coordinates of the industrial site are withheld. Its scene is given in local coordinates, and its map extract
+  (`realmap/raw/hitech.json`) holds only the site outline and buildings, moved to a local origin.
   Therefore `realmap/scenes/factory_hitech/scene.yaml` does not match its registered checksum; the values that the
   simulation uses are unchanged.
 - The two compiled EGO-Swarm programs listed in `freeze.json` are not distributed.
   The other 45 registered files match their registered checksums.
-- Local folder names in logs and scripts were replaced with `/home/user` and `/mnt/share`, except in registered files.
+- Local folder names in logs and scripts were replaced with `/home/user` and `/mnt/share`, and the maintainer entry of the ROS packages
+  of Stages 1 to 4 was made neutral. Registered files were not changed.
 - Contributor names were removed from the OpenStreetMap extract of the agricultural site.
-- Pilot, smoke and system-check runs of Experiment 2 are not included, nor are the planner console logs of the campaigns.
+- The planner console logs (`swarm.log`) of the campaigns are not included.
 - The `mistral-small-3.2` arm of Experiment 2 is descriptive only and is not part of H2-1 to H2-3.
 
 ## Cite

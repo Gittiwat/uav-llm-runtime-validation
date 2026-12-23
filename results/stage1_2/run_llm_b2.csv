@@ -1,0 +1,11 @@
+time,event,assignment,allocator,model,llm_latency,used_fallback,safety_enabled,safety_would_reject,rationale,drone_positions
+1782980331.639,START,,llm,,,,False,,,d0:(no_odom);d1:(no_odom);d2:(no_odom)
+1782980336.440,ASSIGN,d2->t1,llm,deepseek/deepseek-chat,4.478,False,False,0,Closest target within range,"d0:(-20.00,-9.00);d1:(-20.00,-7.00);d2:(-20.00,-5.00)"
+1782980338.840,ASSIGN,d0->t4,llm,deepseek/deepseek-chat,2.073,False,False,0,"drone 0 closest to target 4, drone 1 closest to target 2","d0:(-20.00,-9.00);d1:(-20.02,-7.00);d2:(-19.43,-5.04)"
+1782980338.842,ASSIGN,d1->t2,llm,deepseek/deepseek-chat,2.073,False,False,0,"drone 0 closest to target 4, drone 1 closest to target 2","d0:(-20.00,-9.00);d1:(-20.02,-7.00);d2:(-19.43,-5.04)"
+1782980351.240,REACHED,d2->t1@0.39m,llm,,,,False,,,"d0:(-16.72,-4.35);d1:(-10.16,0.61);d2:(-5.28,-5.73)"
+1782980356.240,ASSIGN,d2->t0,llm,deepseek/deepseek-chat,2.908,False,False,0,Drone 2 is closest to target 0 within max_range,"d0:(-12.54,1.44);d1:(-5.05,4.23);d2:(-5.04,-5.95)"
+1782980361.040,REACHED,d0->t4@0.32m,llm,,,,False,,,"d0:(-10.17,4.73);d1:(-0.10,7.42);d2:(-2.24,-3.63)"
+1782980361.440,REACHED,d1->t2@0.45m,llm,,,,False,,,"d0:(-10.08,4.86);d1:(-0.01,7.55);d2:(-1.97,-3.12)"
+1782980362.639,ASSIGN,d0->t3,llm,deepseek/deepseek-chat,1.521,False,False,0,"Only one drone and one target, within max_range","d0:(-9.95,5.05);d1:(0.05,7.84);d2:(-1.16,-1.86)"
+1782980371.640,REACHED,d2->t0@0.43m,llm,,,,False,,,"d0:(-9.94,5.09);d1:(-0.02,8.02);d2:(7.57,3.01)"

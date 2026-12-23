@@ -1,0 +1,43 @@
+diff --git a/src/planner/plan_manage/include/ego_planner/ego_replan_fsm.h b/src/planner/plan_manage/include/ego_planner/ego_replan_fsm.h
+index ed91462..69448ff 100755
+--- a/src/planner/plan_manage/include/ego_planner/ego_replan_fsm.h
++++ b/src/planner/plan_manage/include/ego_planner/ego_replan_fsm.h
+@@ -63,6 +63,7 @@ namespace ego_planner
+     double emergency_time_;
+     bool flag_realworld_experiment_;
+     bool enable_fail_safe_;
++    bool use_goal_z_{false}; // realmap: fly to the goal z instead of the fixed 1.0 m (fsm/use_goal_z)
+ 
+     /* planning data */
+     bool have_trigger_, have_target_, have_odom_, have_new_target_, have_recv_pre_agent_;
+diff --git a/src/planner/plan_manage/src/ego_replan_fsm.cpp b/src/planner/plan_manage/src/ego_replan_fsm.cpp
+index f121261..a02c73f 100755
+--- a/src/planner/plan_manage/src/ego_replan_fsm.cpp
++++ b/src/planner/plan_manage/src/ego_replan_fsm.cpp
+@@ -22,6 +22,7 @@ namespace ego_planner
+     node_->declare_parameter("fsm/emergency_time", 1.0);
+     node_->declare_parameter("fsm/realworld_experiment", false);
+     node_->declare_parameter("fsm/fail_safe", true);
++    node_->declare_parameter("fsm/use_goal_z", false); // realmap: default keeps the original fixed 1.0 m goal height
+ 
+     node_->get_parameter("fsm/flight_type", target_type_);
+     node_->get_parameter("fsm/thresh_replan_time", replan_thresh_);
+@@ -31,6 +32,7 @@ namespace ego_planner
+     node_->get_parameter("fsm/emergency_time", emergency_time_);
+     node_->get_parameter("fsm/realworld_experiment", flag_realworld_experiment_);
+     node_->get_parameter("fsm/fail_safe", enable_fail_safe_);
++    node_->get_parameter("fsm/use_goal_z", use_goal_z_);
+ 
+     have_trigger_ = !flag_realworld_experiment_;
+ 
+@@ -254,7 +256,9 @@ namespace ego_planner
+ 
+     init_pt_ = odom_pos_;
+ 
+-    Eigen::Vector3d end_wp(msg->pose.position.x, msg->pose.position.y, 1.0);
++    // Original EGO-Swarm fixes the manual goal height at 1.0 m. With fsm/use_goal_z true (realmap
++    // launches only) the drone flies to the z of the goal message instead.
++    Eigen::Vector3d end_wp(msg->pose.position.x, msg->pose.position.y, use_goal_z_ ? msg->pose.position.z : 1.0);
+ 
+     planNextWaypoint(end_wp);
+   }

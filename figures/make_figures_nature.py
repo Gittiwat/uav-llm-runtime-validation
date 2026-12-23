@@ -435,6 +435,8 @@ def load_run(rid):
 def load_pcd_raster(scene):
     """Top-down max-height raster of the frozen ROS point cloud map (sha256 checked against freeze.json)."""
     path = os.path.join(args.maps, f'{scene}_map.pcd')
+    if not os.path.exists(path):          # layout of experiment2_scenes.zip
+        path = os.path.join(args.maps, scene, 'map.pcd')
     key = 'map_pcd_factory' if scene.startswith('factory') else 'map_pcd_farm'
     want = json.load(open(args.freeze))['files'][key]['sha256']
     got = hashlib.sha256(open(path, 'rb').read()).hexdigest()
