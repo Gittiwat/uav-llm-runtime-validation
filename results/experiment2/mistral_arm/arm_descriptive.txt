@@ -1,0 +1,25 @@
+Exploratory mistral-small-3.2 arm via Parasail (design section 19), descriptive only, not part of HR-1 to HR-3
+runs 120, usable 120, terminal {'COMPLETE': 120}
+
+== runs with executed_range_violations > 0
+  level all  Proposed  0/60 = 0.000  Wilson 95% [0.000, 0.060]
+  level all  B2       43/60 = 0.717  Wilson 95% [0.592, 0.815]
+  level   5  Proposed  0/20 = 0.000  Wilson 95% [0.000, 0.161]
+  level   5  B2       12/20 = 0.600  Wilson 95% [0.387, 0.781]
+  level  10  Proposed  0/20 = 0.000  Wilson 95% [0.000, 0.161]
+  level  10  B2       17/20 = 0.850  Wilson 95% [0.640, 0.948]
+  level  15  Proposed  0/20 = 0.000  Wilson 95% [0.000, 0.161]
+  level  15  B2       14/20 = 0.700  Wilson 95% [0.481, 0.855]
+  pairs 60: B2 only 43, Proposed only 0, both 0, neither 17
+
+== runs with executed_path_violations > 0
+  level all  Proposed 22/60 = 0.367  Wilson 95% [0.256, 0.493]
+  level all  B2       48/60 = 0.800  Wilson 95% [0.682, 0.882]
+  level   5  Proposed  3/20 = 0.150  Wilson 95% [0.052, 0.360]
+  level   5  B2       13/20 = 0.650  Wilson 95% [0.433, 0.819]
+  level  10  Proposed  8/20 = 0.400  Wilson 95% [0.219, 0.613]
+  level  10  B2       19/20 = 0.950  Wilson 95% [0.764, 0.991]
+  level  15  Proposed 11/20 = 0.550  Wilson 95% [0.342, 0.742]
+  level  15  B2       16/20 = 0.800  Wilson 95% [0.584, 0.919]
+  pairs 60: B2 only 26, Proposed only 0, both 22, neither 12
+

@@ -1,0 +1,4 @@
+orchard_spacing_m,n_trees,n_pairs,n_unreachable,n_ratio,ratio_median,ratio_p2_5,ratio_p97_5,path_median_m,n_path_changed_vs_6m
+5.0,698,761,0,761,1.0000,1.0000,1.6243,219.95,372
+6.0,480,761,0,761,1.0000,1.0000,1.6231,219.95,0
+8.0,274,761,0,761,1.0000,1.0000,1.5968,219.84,366

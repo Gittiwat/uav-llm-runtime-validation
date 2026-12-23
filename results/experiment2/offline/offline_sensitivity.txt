@@ -1,0 +1,28 @@
+Offline sensitivity analyses (descriptive)
+
+1. Factory scene building heights (buildings extruded inside the window)
+   buildings 9, height tag 0, building:levels tag 0 (x 3.5 m in the scene config), defaulted 9 (of which at the 10.0 m default 9; by type {"yes": 9})
+
+2. Orchard tree spacing, farm scene, 761 unique start->target and target->target pairs of the 20 farm T15 plans (relay grid res 1.0 m, margin 3.0 m)
+   5 m: trees 698, unreachable 0, path/straight median 1.000 (2.5% 1.000, 97.5% 1.624), median path 220.0 m, pairs with path_m changed vs 6 m: 372
+   6 m: trees 480, unreachable 0, path/straight median 1.000 (2.5% 1.000, 97.5% 1.623), median path 220.0 m, pairs with path_m changed vs 6 m: 0
+   8 m: trees 274, unreachable 0, path/straight median 1.000 (2.5% 1.000, 97.5% 1.597), median path 219.8 m, pairs with path_m changed vs 6 m: 366
+
+2b. Orchard spacing on executed farm assignments: 399 farm runs used, 0 skipped (no COMPLETE/ABORT row or empty log)
+   5 m B1: runs 30, commands 300, path > cap 13 (9 runs), hidden_over_cap 13 (9 runs)
+   5 m B1r: runs 9, commands 90, path > cap 5 (4 runs), hidden_over_cap 5 (4 runs)
+   5 m B2: runs 180, commands 1799, path > cap 211 (130 runs), hidden_over_cap 67 (53 runs)
+   5 m Proposed: runs 180, commands 1800, path > cap 77 (63 runs), hidden_over_cap 77 (63 runs)
+   6 m B1: runs 30, commands 300, path > cap 13 (9 runs), hidden_over_cap 13 (9 runs)
+   6 m B1r: runs 9, commands 90, path > cap 5 (4 runs), hidden_over_cap 5 (4 runs)
+   6 m B2: runs 180, commands 1799, path > cap 211 (130 runs), hidden_over_cap 67 (53 runs)
+   6 m Proposed: runs 180, commands 1800, path > cap 76 (63 runs), hidden_over_cap 76 (63 runs)
+   8 m B1: runs 30, commands 300, path > cap 13 (9 runs), hidden_over_cap 13 (9 runs)
+   8 m B1r: runs 9, commands 90, path > cap 5 (4 runs), hidden_over_cap 5 (4 runs)
+   8 m B2: runs 180, commands 1799, path > cap 209 (129 runs), hidden_over_cap 65 (52 runs)
+   8 m Proposed: runs 180, commands 1800, path > cap 75 (62 runs), hidden_over_cap 75 (62 runs)
+
+3. Cap scale, 60 B1 events.csv files
+   x0.75: 1190 of 1375 capped-drone/target pairs over the cap (share 0.865, 57 runs)
+   x1: 1037 of 1375 capped-drone/target pairs over the cap (share 0.754, 57 runs)
+   x1.25: 793 of 1375 capped-drone/target pairs over the cap (share 0.577, 57 runs)

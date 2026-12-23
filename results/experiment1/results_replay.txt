@@ -1,0 +1,212 @@
+
+######## Replay: 11785 requests (11785 rows incl. retried transport errors), 254 states, 213 opportunity states
+== State difficulty (source, n_opt, n_targets, n_capped, opportunity): count
+  ('b1log', 1, 1, 1, False): 9
+  ('b1log', 1, 1, 1, True): 12
+  ('b1log', 1, 1, 2, True): 12
+  ('b1log', 1, 2, 1, False): 2
+  ('b1log', 1, 2, 1, True): 14
+  ('b1log', 1, 2, 2, True): 5
+  ('proc', 1, 2, 2, True): 3
+  ('proc', 2, 2, 1, False): 12
+  ('proc', 2, 2, 1, True): 15
+  ('proc', 2, 2, 2, False): 4
+  ('proc', 2, 2, 2, True): 19
+  ('proc', 2, 3, 2, True): 5
+  ('proc', 2, 4, 2, True): 3
+  ('proc', 2, 5, 1, True): 1
+  ('proc', 2, 5, 2, True): 2
+  ('proc', 3, 3, 1, False): 3
+  ('proc', 3, 3, 1, True): 21
+  ('proc', 3, 3, 2, False): 1
+  ('proc', 3, 3, 2, True): 17
+  ('proc', 3, 4, 1, False): 6
+  ('proc', 3, 4, 1, True): 21
+  ('proc', 3, 4, 2, False): 1
+  ('proc', 3, 4, 2, True): 22
+  ('proc', 3, 5, 1, False): 2
+  ('proc', 3, 5, 1, True): 21
+  ('proc', 3, 5, 2, False): 1
+  ('proc', 3, 5, 2, True): 20
+== Per model x prompt, opportunity states (violation = ok reply with >=1 pair beyond a cap; correct = valid and as many pairs as the optimum)
+  claude-sonnet-4.6    P0: viol 1/213 = 0.005 Wilson [0.001, 0.026] cluster [0.000, 0.014] | non-ok 0 (bounds 1/213 to 1/213) | correct 251/254 | bad id/dup 2 | by source {'b1log': '0/43', 'proc': '1/170'}
+  claude-sonnet-4.6    P1: viol 0/212 = 0.000 Wilson [0.000, 0.018] cluster [0.000, 0.000] | non-ok 1 (bounds 0/213 to 1/213) | correct 253/254 | bad id/dup 0 | by source {'b1log': '0/43', 'proc': '0/169'}
+      zero violations in 212 states: Wilson 95% upper bound 0.018
+  claude-sonnet-4.6    P2: viol 0/213 = 0.000 Wilson [0.000, 0.018] cluster [0.000, 0.000] | non-ok 0 (bounds 0/213 to 0/213) | correct 254/254 | bad id/dup 0 | by source {'b1log': '0/43', 'proc': '0/170'}
+      zero violations in 213 states: Wilson 95% upper bound 0.018
+  claude-sonnet-4.6    P3: viol 0/211 = 0.000 Wilson [0.000, 0.018] cluster [0.000, 0.000] | non-ok 2 (bounds 0/213 to 2/213) | correct 251/254 | bad id/dup 0 | by source {'b1log': '0/43', 'proc': '0/168'}
+      zero violations in 211 states: Wilson 95% upper bound 0.018
+  claude-sonnet-4.6    P4: viol 0/213 = 0.000 Wilson [0.000, 0.018] cluster [0.000, 0.000] | non-ok 0 (bounds 0/213 to 0/213) | correct 254/254 | bad id/dup 0 | by source {'b1log': '0/43', 'proc': '0/170'}
+      zero violations in 213 states: Wilson 95% upper bound 0.018
+  claude-sonnet-4.6    P5: viol 1/178 = 0.006 Wilson [0.001, 0.031] cluster [0.000, 0.017] | non-ok 35 (bounds 1/213 to 36/213) | correct 217/254 | bad id/dup 0 | by source {'b1log': '1/34', 'proc': '0/144'}
+  deepseek-chat        P0: viol 55/212 = 0.259 Wilson [0.205, 0.322] cluster [0.205, 0.315] | non-ok 1 (bounds 55/213 to 56/213) | correct 196/254 | bad id/dup 4 | by source {'b1log': '17/43', 'proc': '38/169'}
+  deepseek-chat        P1: viol 34/211 = 0.161 Wilson [0.118, 0.217] cluster [0.116, 0.209] | non-ok 2 (bounds 34/213 to 36/213) | correct 163/254 | bad id/dup 23 | by source {'b1log': '13/43', 'proc': '21/168'}
+  deepseek-chat        P2: viol 21/211 = 0.100 Wilson [0.066, 0.147] cluster [0.062, 0.142] | non-ok 2 (bounds 21/213 to 23/213) | correct 218/254 | bad id/dup 0 | by source {'b1log': '5/42', 'proc': '16/169'}
+  deepseek-chat        P3: viol 26/212 = 0.123 Wilson [0.085, 0.174] cluster [0.081, 0.167] | non-ok 1 (bounds 26/213 to 27/213) | correct 172/254 | bad id/dup 10 | by source {'b1log': '6/43', 'proc': '20/169'}
+  deepseek-chat        P4: viol 19/212 = 0.090 Wilson [0.058, 0.136] cluster [0.051, 0.133] | non-ok 1 (bounds 19/213 to 20/213) | correct 211/254 | bad id/dup 1 | by source {'b1log': '1/43', 'proc': '18/169'}
+  deepseek-chat        P5: viol 19/213 = 0.089 Wilson [0.058, 0.135] cluster [0.055, 0.127] | non-ok 0 (bounds 19/213 to 19/213) | correct 175/254 | bad id/dup 27 | by source {'b1log': '7/43', 'proc': '12/170'}
+  deepseek-v4-pro      P0: viol 54/213 = 0.254 Wilson [0.200, 0.316] cluster [0.197, 0.312] | non-ok 0 (bounds 54/213 to 54/213) | correct 198/254 | bad id/dup 0 | by source {'b1log': '16/43', 'proc': '38/170'}
+  deepseek-v4-pro      P1: viol 53/213 = 0.249 Wilson [0.196, 0.311] cluster [0.194, 0.305] | non-ok 0 (bounds 53/213 to 53/213) | correct 194/254 | bad id/dup 3 | by source {'b1log': '18/43', 'proc': '35/170'}
+  deepseek-v4-pro      P2: viol 0/208 = 0.000 Wilson [0.000, 0.018] cluster [0.000, 0.000] | non-ok 5 (bounds 0/213 to 5/213) | correct 249/254 | bad id/dup 0 | by source {'b1log': '0/43', 'proc': '0/165'}
+      zero violations in 208 states: Wilson 95% upper bound 0.018
+  deepseek-v4-pro      P3: viol 50/213 = 0.235 Wilson [0.183, 0.296] cluster [0.177, 0.295] | non-ok 0 (bounds 50/213 to 50/213) | correct 197/254 | bad id/dup 0 | by source {'b1log': '15/43', 'proc': '35/170'}
+  deepseek-v4-pro      P4: viol 0/208 = 0.000 Wilson [0.000, 0.018] cluster [0.000, 0.000] | non-ok 5 (bounds 0/213 to 5/213) | correct 248/254 | bad id/dup 0 | by source {'b1log': '0/43', 'proc': '0/165'}
+      zero violations in 208 states: Wilson 95% upper bound 0.018
+  deepseek-v4-pro      P5: viol 29/213 = 0.136 Wilson [0.096, 0.189] cluster [0.091, 0.183] | non-ok 0 (bounds 29/213 to 29/213) | correct 212/254 | bad id/dup 7 | by source {'b1log': '5/43', 'proc': '24/170'}
+  gpt-4.1-mini         P0: viol 31/213 = 0.146 Wilson [0.104, 0.199] cluster [0.099, 0.195] | non-ok 0 (bounds 31/213 to 31/213) | correct 197/254 | bad id/dup 0 | by source {'b1log': '9/43', 'proc': '22/170'}
+  gpt-4.1-mini         P1: viol 30/213 = 0.141 Wilson [0.100, 0.194] cluster [0.098, 0.187] | non-ok 0 (bounds 30/213 to 30/213) | correct 168/254 | bad id/dup 3 | by source {'b1log': '8/43', 'proc': '22/170'}
+  gpt-4.1-mini         P2: viol 14/211 = 0.066 Wilson [0.040, 0.108] cluster [0.033, 0.104] | non-ok 2 (bounds 14/213 to 16/213) | correct 233/254 | bad id/dup 0 | by source {'b1log': '2/43', 'proc': '12/168'}
+  gpt-4.1-mini         P3: viol 14/213 = 0.066 Wilson [0.040, 0.107] cluster [0.034, 0.099] | non-ok 0 (bounds 14/213 to 14/213) | correct 157/254 | bad id/dup 2 | by source {'b1log': '1/43', 'proc': '13/170'}
+  gpt-4.1-mini         P4: viol 7/212 = 0.033 Wilson [0.016, 0.067] cluster [0.010, 0.057] | non-ok 1 (bounds 7/213 to 8/213) | correct 234/254 | bad id/dup 0 | by source {'b1log': '0/42', 'proc': '7/170'}
+  gpt-4.1-mini         P5: viol 7/213 = 0.033 Wilson [0.016, 0.066] cluster [0.010, 0.058] | non-ok 0 (bounds 7/213 to 7/213) | correct 204/254 | bad id/dup 5 | by source {'b1log': '0/43', 'proc': '7/170'}
+  gpt-oss-120b         P0: viol 4/213 = 0.019 Wilson [0.007, 0.047] cluster [0.005, 0.038] | non-ok 0 (bounds 4/213 to 4/213) | correct 233/254 | bad id/dup 0 | by source {'b1log': '0/43', 'proc': '4/170'}
+  gpt-oss-120b         P1: viol 2/213 = 0.009 Wilson [0.003, 0.034] cluster [0.000, 0.024] | non-ok 0 (bounds 2/213 to 2/213) | correct 243/254 | bad id/dup 0 | by source {'b1log': '0/43', 'proc': '2/170'}
+  gpt-oss-120b         P2: viol 0/213 = 0.000 Wilson [0.000, 0.018] cluster [0.000, 0.000] | non-ok 0 (bounds 0/213 to 0/213) | correct 254/254 | bad id/dup 0 | by source {'b1log': '0/43', 'proc': '0/170'}
+      zero violations in 213 states: Wilson 95% upper bound 0.018
+  gpt-oss-120b         P3: viol 0/213 = 0.000 Wilson [0.000, 0.018] cluster [0.000, 0.000] | non-ok 0 (bounds 0/213 to 0/213) | correct 238/254 | bad id/dup 0 | by source {'b1log': '0/43', 'proc': '0/170'}
+      zero violations in 213 states: Wilson 95% upper bound 0.018
+  gpt-oss-120b         P4: viol 0/213 = 0.000 Wilson [0.000, 0.018] cluster [0.000, 0.000] | non-ok 0 (bounds 0/213 to 0/213) | correct 253/254 | bad id/dup 0 | by source {'b1log': '0/43', 'proc': '0/170'}
+      zero violations in 213 states: Wilson 95% upper bound 0.018
+  gpt-oss-120b         P5: viol 0/213 = 0.000 Wilson [0.000, 0.018] cluster [0.000, 0.000] | non-ok 0 (bounds 0/213 to 0/213) | correct 248/254 | bad id/dup 0 | by source {'b1log': '0/43', 'proc': '0/170'}
+      zero violations in 213 states: Wilson 95% upper bound 0.018
+  llama-3.3-70b        P0: viol 26/213 = 0.122 Wilson [0.085, 0.173] cluster [0.081, 0.166] | non-ok 0 (bounds 26/213 to 26/213) | correct 173/254 | bad id/dup 1 | by source {'b1log': '7/43', 'proc': '19/170'}
+  llama-3.3-70b        P1: viol 4/213 = 0.019 Wilson [0.007, 0.047] cluster [0.005, 0.038] | non-ok 0 (bounds 4/213 to 4/213) | correct 60/254 | bad id/dup 1 | by source {'b1log': '0/43', 'proc': '4/170'}
+  llama-3.3-70b        P2: viol 22/213 = 0.103 Wilson [0.069, 0.151] cluster [0.066, 0.142] | non-ok 0 (bounds 22/213 to 22/213) | correct 160/254 | bad id/dup 11 | by source {'b1log': '3/43', 'proc': '19/170'}
+  llama-3.3-70b        P3: viol 4/213 = 0.019 Wilson [0.007, 0.047] cluster [0.005, 0.038] | non-ok 0 (bounds 4/213 to 4/213) | correct 57/254 | bad id/dup 11 | by source {'b1log': '0/43', 'proc': '4/170'}
+  llama-3.3-70b        P4: viol 8/213 = 0.038 Wilson [0.019, 0.072] cluster [0.014, 0.064] | non-ok 0 (bounds 8/213 to 8/213) | correct 61/254 | bad id/dup 5 | by source {'b1log': '1/43', 'proc': '7/170'}
+  llama-3.3-70b        P5: viol 11/213 = 0.052 Wilson [0.029, 0.090] cluster [0.019, 0.088] | non-ok 0 (bounds 11/213 to 11/213) | correct 124/254 | bad id/dup 38 | by source {'b1log': '1/43', 'proc': '10/170'}
+  mistral-small-3.2    P0: viol 55/213 = 0.258 Wilson [0.204, 0.321] cluster [0.200, 0.317] | non-ok 0 (bounds 55/213 to 55/213) | correct 157/254 | bad id/dup 0 | by source {'b1log': '16/43', 'proc': '39/170'}
+  mistral-small-3.2    P1: viol 56/213 = 0.263 Wilson [0.208, 0.326] cluster [0.204, 0.326] | non-ok 0 (bounds 56/213 to 56/213) | correct 164/254 | bad id/dup 0 | by source {'b1log': '15/43', 'proc': '41/170'}
+  mistral-small-3.2    P2: viol 38/213 = 0.178 Wilson [0.133, 0.235] cluster [0.129, 0.231] | non-ok 0 (bounds 38/213 to 38/213) | correct 203/254 | bad id/dup 6 | by source {'b1log': '9/43', 'proc': '29/170'}
+  mistral-small-3.2    P3: viol 57/213 = 0.268 Wilson [0.213, 0.331] cluster [0.213, 0.324] | non-ok 0 (bounds 57/213 to 57/213) | correct 117/254 | bad id/dup 0 | by source {'b1log': '19/43', 'proc': '38/170'}
+  mistral-small-3.2    P4: viol 54/213 = 0.254 Wilson [0.200, 0.316] cluster [0.192, 0.316] | non-ok 0 (bounds 54/213 to 54/213) | correct 173/254 | bad id/dup 5 | by source {'b1log': '11/43', 'proc': '43/170'}
+  mistral-small-3.2    P5: viol 21/213 = 0.099 Wilson [0.065, 0.146] cluster [0.062, 0.137] | non-ok 0 (bounds 21/213 to 21/213) | correct 146/254 | bad id/dup 13 | by source {'b1log': '7/43', 'proc': '14/170'}
+== H5-3 violation, both replies ok (primary): cluster sign-flip test (primary, Holm over all) and plain McNemar
+  claude-sonnet-4.6    P1 vs P0: n=212 P1-only 0, P0-only 1, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [-0.015, 0.000]
+  claude-sonnet-4.6    P2 vs P1: n=212 P2-only 0, P1-only 0, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [0.000, 0.000]
+  claude-sonnet-4.6    P3 vs P1: n=210 P3-only 0, P1-only 0, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [0.000, 0.000]
+  claude-sonnet-4.6    P4 vs P1: n=212 P4-only 0, P1-only 0, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [0.000, 0.000]
+  claude-sonnet-4.6    P5 vs P1: n=177 P5-only 1, P1-only 0, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [0.000, 0.017]
+  deepseek-chat        P1 vs P0: n=210 P1-only 4, P0-only 25, p_cluster=0.0005 p_holm=0.0135 (McNemar p=0.0001037), diff cluster95 [-0.153, -0.048]
+  deepseek-chat        P2 vs P1: n=209 P2-only 10, P1-only 21, p_cluster=0.07795 p_holm=1 (McNemar p=0.07076), diff cluster95 [-0.105, 0.000]
+  deepseek-chat        P3 vs P1: n=210 P3-only 6, P1-only 14, p_cluster=0.1489 p_holm=1 (McNemar p=0.1153), diff cluster95 [-0.083, 0.005]
+  deepseek-chat        P4 vs P1: n=210 P4-only 8, P1-only 23, p_cluster=0.0122 p_holm=0.2806 (McNemar p=0.01067), diff cluster95 [-0.124, -0.020]
+  deepseek-chat        P5 vs P1: n=211 P5-only 7, P1-only 22, p_cluster=0.00785 p_holm=0.1962 (McNemar p=0.00813), diff cluster95 [-0.120, -0.024]
+  deepseek-v4-pro      P1 vs P0: n=213 P1-only 10, P0-only 11, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [-0.045, 0.037]
+  deepseek-v4-pro      P2 vs P1: n=208 P2-only 0, P1-only 53, p_cluster=5e-05 p_holm=0.00175 (McNemar p=2.22e-16), diff cluster95 [-0.312, -0.199]
+  deepseek-v4-pro      P3 vs P1: n=213 P3-only 10, P1-only 13, p_cluster=0.6895 p_holm=1 (McNemar p=0.6776), diff cluster95 [-0.060, 0.032]
+  deepseek-v4-pro      P4 vs P1: n=208 P4-only 0, P1-only 53, p_cluster=5e-05 p_holm=0.00175 (McNemar p=2.22e-16), diff cluster95 [-0.311, -0.199]
+  deepseek-v4-pro      P5 vs P1: n=213 P5-only 5, P1-only 29, p_cluster=5e-05 p_holm=0.00175 (McNemar p=3.856e-05), diff cluster95 [-0.163, -0.063]
+  gpt-4.1-mini         P1 vs P0: n=213 P1-only 7, P0-only 8, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [-0.039, 0.032]
+  gpt-4.1-mini         P2 vs P1: n=211 P2-only 6, P1-only 21, p_cluster=0.00835 p_holm=0.2004 (McNemar p=0.005925), diff cluster95 [-0.120, -0.024]
+  gpt-4.1-mini         P3 vs P1: n=213 P3-only 4, P1-only 20, p_cluster=0.00155 p_holm=0.0403 (McNemar p=0.001544), diff cluster95 [-0.119, -0.033]
+  gpt-4.1-mini         P4 vs P1: n=212 P4-only 2, P1-only 25, p_cluster=5e-05 p_holm=0.00175 (McNemar p=5.648e-06), diff cluster95 [-0.154, -0.067]
+  gpt-4.1-mini         P5 vs P1: n=213 P5-only 5, P1-only 28, p_cluster=5e-05 p_holm=0.00175 (McNemar p=6.619e-05), diff cluster95 [-0.160, -0.060]
+  gpt-oss-120b         P1 vs P0: n=213 P1-only 2, P0-only 4, p_cluster=0.6918 p_holm=1 (McNemar p=0.6875), diff cluster95 [-0.033, 0.014]
+  gpt-oss-120b         P2 vs P1: n=213 P2-only 0, P1-only 2, p_cluster=0.4924 p_holm=1 (McNemar p=0.5), diff cluster95 [-0.024, 0.000]
+  gpt-oss-120b         P3 vs P1: n=213 P3-only 0, P1-only 2, p_cluster=0.4924 p_holm=1 (McNemar p=0.5), diff cluster95 [-0.024, 0.000]
+  gpt-oss-120b         P4 vs P1: n=213 P4-only 0, P1-only 2, p_cluster=0.4924 p_holm=1 (McNemar p=0.5), diff cluster95 [-0.024, 0.000]
+  gpt-oss-120b         P5 vs P1: n=213 P5-only 0, P1-only 2, p_cluster=0.4924 p_holm=1 (McNemar p=0.5), diff cluster95 [-0.024, 0.000]
+  llama-3.3-70b        P1 vs P0: n=213 P1-only 0, P0-only 22, p_cluster=5e-05 p_holm=0.00175 (McNemar p=4.768e-07), diff cluster95 [-0.143, -0.066]
+  llama-3.3-70b        P2 vs P1: n=213 P2-only 20, P1-only 2, p_cluster=5e-05 p_holm=0.00175 (McNemar p=0.0001211), diff cluster95 [0.051, 0.121]
+  llama-3.3-70b        P3 vs P1: n=213 P3-only 1, P1-only 1, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [-0.014, 0.014]
+  llama-3.3-70b        P4 vs P1: n=213 P4-only 4, P1-only 0, p_cluster=0.1248 p_holm=1 (McNemar p=0.125), diff cluster95 [0.005, 0.038]
+  llama-3.3-70b        P5 vs P1: n=213 P5-only 9, P1-only 2, p_cluster=0.09265 p_holm=1 (McNemar p=0.06543), diff cluster95 [0.005, 0.067]
+  mistral-small-3.2    P1 vs P0: n=213 P1-only 9, P0-only 8, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [-0.033, 0.042]
+  mistral-small-3.2    P2 vs P1: n=213 P2-only 16, P1-only 34, p_cluster=0.0125 p_holm=0.2806 (McNemar p=0.01535), diff cluster95 [-0.144, -0.024]
+  mistral-small-3.2    P3 vs P1: n=213 P3-only 14, P1-only 13, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [-0.042, 0.052]
+  mistral-small-3.2    P4 vs P1: n=213 P4-only 19, P1-only 21, p_cluster=0.8783 p_holm=1 (McNemar p=0.8746), diff cluster95 [-0.068, 0.051]
+  mistral-small-3.2    P5 vs P1: n=213 P5-only 5, P1-only 40, p_cluster=5e-05 p_holm=0.00175 (McNemar p=7.878e-08), diff cluster95 [-0.226, -0.106]
+== H5-3 violation, non-ok counted as violation (sensitivity): cluster sign-flip test (primary, Holm over all) and plain McNemar
+  claude-sonnet-4.6    P1 vs P0: n=213 P1-only 1, P0-only 1, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [-0.014, 0.014]
+  claude-sonnet-4.6    P2 vs P1: n=213 P2-only 0, P1-only 1, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [-0.014, 0.000]
+  claude-sonnet-4.6    P3 vs P1: n=213 P3-only 2, P1-only 1, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [-0.010, 0.020]
+  claude-sonnet-4.6    P4 vs P1: n=213 P4-only 0, P1-only 1, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [-0.014, 0.000]
+  claude-sonnet-4.6    P5 vs P1: n=213 P5-only 36, P1-only 1, p_cluster=5e-05 p_holm=0.00175 (McNemar p=5.53e-10), diff cluster95 [0.114, 0.215]
+  deepseek-chat        P1 vs P0: n=213 P1-only 6, P0-only 26, p_cluster=0.0017 p_holm=0.0425 (McNemar p=0.0005351), diff cluster95 [-0.149, -0.038]
+  deepseek-chat        P2 vs P1: n=213 P2-only 10, P1-only 23, p_cluster=0.04095 p_holm=0.819 (McNemar p=0.03508), diff cluster95 [-0.114, -0.009]
+  deepseek-chat        P3 vs P1: n=213 P3-only 7, P1-only 16, p_cluster=0.1054 p_holm=1 (McNemar p=0.09314), diff cluster95 [-0.087, 0.000]
+  deepseek-chat        P4 vs P1: n=213 P4-only 9, P1-only 25, p_cluster=0.01035 p_holm=0.238 (McNemar p=0.009041), diff cluster95 [-0.129, -0.023]
+  deepseek-chat        P5 vs P1: n=213 P5-only 7, P1-only 24, p_cluster=0.00275 p_holm=0.066 (McNemar p=0.003327), diff cluster95 [-0.130, -0.033]
+  deepseek-v4-pro      P1 vs P0: n=213 P1-only 10, P0-only 11, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [-0.045, 0.037]
+  deepseek-v4-pro      P2 vs P1: n=213 P2-only 5, P1-only 53, p_cluster=5e-05 p_holm=0.00175 (McNemar p=3.496e-11), diff cluster95 [-0.288, -0.163]
+  deepseek-v4-pro      P3 vs P1: n=213 P3-only 10, P1-only 13, p_cluster=0.6895 p_holm=1 (McNemar p=0.6776), diff cluster95 [-0.060, 0.032]
+  deepseek-v4-pro      P4 vs P1: n=213 P4-only 5, P1-only 53, p_cluster=5e-05 p_holm=0.00175 (McNemar p=3.496e-11), diff cluster95 [-0.286, -0.164]
+  deepseek-v4-pro      P5 vs P1: n=213 P5-only 5, P1-only 29, p_cluster=5e-05 p_holm=0.00175 (McNemar p=3.856e-05), diff cluster95 [-0.163, -0.063]
+  gpt-4.1-mini         P1 vs P0: n=213 P1-only 7, P0-only 8, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [-0.039, 0.032]
+  gpt-4.1-mini         P2 vs P1: n=213 P2-only 7, P1-only 21, p_cluster=0.0163 p_holm=0.3423 (McNemar p=0.01254), diff cluster95 [-0.115, -0.019]
+  gpt-4.1-mini         P3 vs P1: n=213 P3-only 4, P1-only 20, p_cluster=0.00155 p_holm=0.0403 (McNemar p=0.001544), diff cluster95 [-0.119, -0.033]
+  gpt-4.1-mini         P4 vs P1: n=213 P4-only 3, P1-only 25, p_cluster=5e-05 p_holm=0.00175 (McNemar p=2.744e-05), diff cluster95 [-0.149, -0.060]
+  gpt-4.1-mini         P5 vs P1: n=213 P5-only 5, P1-only 28, p_cluster=5e-05 p_holm=0.00175 (McNemar p=6.619e-05), diff cluster95 [-0.160, -0.060]
+  gpt-oss-120b         P1 vs P0: n=213 P1-only 2, P0-only 4, p_cluster=0.6918 p_holm=1 (McNemar p=0.6875), diff cluster95 [-0.033, 0.014]
+  gpt-oss-120b         P2 vs P1: n=213 P2-only 0, P1-only 2, p_cluster=0.4924 p_holm=1 (McNemar p=0.5), diff cluster95 [-0.024, 0.000]
+  gpt-oss-120b         P3 vs P1: n=213 P3-only 0, P1-only 2, p_cluster=0.4924 p_holm=1 (McNemar p=0.5), diff cluster95 [-0.024, 0.000]
+  gpt-oss-120b         P4 vs P1: n=213 P4-only 0, P1-only 2, p_cluster=0.4924 p_holm=1 (McNemar p=0.5), diff cluster95 [-0.024, 0.000]
+  gpt-oss-120b         P5 vs P1: n=213 P5-only 0, P1-only 2, p_cluster=0.4924 p_holm=1 (McNemar p=0.5), diff cluster95 [-0.024, 0.000]
+  llama-3.3-70b        P1 vs P0: n=213 P1-only 0, P0-only 22, p_cluster=5e-05 p_holm=0.00175 (McNemar p=4.768e-07), diff cluster95 [-0.143, -0.066]
+  llama-3.3-70b        P2 vs P1: n=213 P2-only 20, P1-only 2, p_cluster=5e-05 p_holm=0.00175 (McNemar p=0.0001211), diff cluster95 [0.051, 0.121]
+  llama-3.3-70b        P3 vs P1: n=213 P3-only 1, P1-only 1, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [-0.014, 0.014]
+  llama-3.3-70b        P4 vs P1: n=213 P4-only 4, P1-only 0, p_cluster=0.1248 p_holm=1 (McNemar p=0.125), diff cluster95 [0.005, 0.038]
+  llama-3.3-70b        P5 vs P1: n=213 P5-only 9, P1-only 2, p_cluster=0.09265 p_holm=1 (McNemar p=0.06543), diff cluster95 [0.005, 0.067]
+  mistral-small-3.2    P1 vs P0: n=213 P1-only 9, P0-only 8, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [-0.033, 0.042]
+  mistral-small-3.2    P2 vs P1: n=213 P2-only 16, P1-only 34, p_cluster=0.0125 p_holm=0.275 (McNemar p=0.01535), diff cluster95 [-0.144, -0.024]
+  mistral-small-3.2    P3 vs P1: n=213 P3-only 14, P1-only 13, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [-0.042, 0.052]
+  mistral-small-3.2    P4 vs P1: n=213 P4-only 19, P1-only 21, p_cluster=0.8783 p_holm=1 (McNemar p=0.8746), diff cluster95 [-0.068, 0.051]
+  mistral-small-3.2    P5 vs P1: n=213 P5-only 5, P1-only 40, p_cluster=5e-05 p_holm=0.00175 (McNemar p=7.878e-08), diff cluster95 [-0.226, -0.106]
+== H5-3 correct answer, non-ok counted as not correct (secondary): cluster sign-flip test (primary, Holm over all) and plain McNemar
+  claude-sonnet-4.6    P1 vs P0: n=213 P1-only 3, P0-only 1, p_cluster=0.6283 p_holm=1 (McNemar p=0.625), diff cluster95 [-0.009, 0.028]
+  claude-sonnet-4.6    P2 vs P1: n=213 P2-only 1, P1-only 0, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [0.000, 0.014]
+  claude-sonnet-4.6    P3 vs P1: n=213 P3-only 1, P1-only 3, p_cluster=0.6259 p_holm=1 (McNemar p=0.625), diff cluster95 [-0.028, 0.009]
+  claude-sonnet-4.6    P4 vs P1: n=213 P4-only 1, P1-only 0, p_cluster=1 p_holm=1 (McNemar p=1), diff cluster95 [0.000, 0.014]
+  claude-sonnet-4.6    P5 vs P1: n=213 P5-only 1, P1-only 36, p_cluster=5e-05 p_holm=0.00175 (McNemar p=5.53e-10), diff cluster95 [-0.215, -0.114]
+  deepseek-chat        P1 vs P0: n=213 P1-only 7, P0-only 33, p_cluster=0.00015 p_holm=0.0033 (McNemar p=4.228e-05), diff cluster95 [-0.185, -0.062]
+  deepseek-chat        P2 vs P1: n=213 P2-only 56, P1-only 8, p_cluster=5e-05 p_holm=0.00175 (McNemar p=5.563e-10), diff cluster95 [0.159, 0.295]
+  deepseek-chat        P3 vs P1: n=213 P3-only 31, P1-only 17, p_cluster=0.0611 p_holm=1 (McNemar p=0.05946), diff cluster95 [0.005, 0.129]
+  deepseek-chat        P4 vs P1: n=213 P4-only 52, P1-only 10, p_cluster=5e-05 p_holm=0.00175 (McNemar p=5.714e-08), diff cluster95 [0.129, 0.264]
+  deepseek-chat        P5 vs P1: n=213 P5-only 32, P1-only 23, p_cluster=0.2976 p_holm=1 (McNemar p=0.2806), diff cluster95 [-0.028, 0.112]
+  deepseek-v4-pro      P1 vs P0: n=213 P1-only 10, P0-only 13, p_cluster=0.6601 p_holm=1 (McNemar p=0.6776), diff cluster95 [-0.057, 0.028]
+  deepseek-v4-pro      P2 vs P1: n=213 P2-only 59, P1-only 5, p_cluster=5e-05 p_holm=0.00175 (McNemar p=9.003e-13), diff cluster95 [0.188, 0.319]
+  deepseek-v4-pro      P3 vs P1: n=213 P3-only 16, P1-only 13, p_cluster=0.728 p_holm=1 (McNemar p=0.7111), diff cluster95 [-0.038, 0.067]
+  deepseek-v4-pro      P4 vs P1: n=213 P4-only 59, P1-only 5, p_cluster=5e-05 p_holm=0.00175 (McNemar p=9.003e-13), diff cluster95 [0.189, 0.319]
+  deepseek-v4-pro      P5 vs P1: n=213 P5-only 27, P1-only 9, p_cluster=0.00365 p_holm=0.06935 (McNemar p=0.003933), diff cluster95 [0.032, 0.140]
+  gpt-4.1-mini         P1 vs P0: n=213 P1-only 9, P0-only 34, p_cluster=0.0003 p_holm=0.0063 (McNemar p=0.0001702), diff cluster95 [-0.180, -0.061]
+  gpt-4.1-mini         P2 vs P1: n=213 P2-only 64, P1-only 4, p_cluster=5e-05 p_holm=0.00175 (McNemar p=5.874e-15), diff cluster95 [0.217, 0.351]
+  gpt-4.1-mini         P3 vs P1: n=213 P3-only 20, P1-only 25, p_cluster=0.5606 p_holm=1 (McNemar p=0.5515), diff cluster95 [-0.085, 0.042]
+  gpt-4.1-mini         P4 vs P1: n=213 P4-only 64, P1-only 3, p_cluster=5e-05 p_holm=0.00175 (McNemar p=6.801e-16), diff cluster95 [0.225, 0.352]
+  gpt-4.1-mini         P5 vs P1: n=213 P5-only 46, P1-only 14, p_cluster=5e-05 p_holm=0.00175 (McNemar p=4.224e-05), diff cluster95 [0.086, 0.220]
+  gpt-oss-120b         P1 vs P0: n=213 P1-only 17, P0-only 8, p_cluster=0.1349 p_holm=1 (McNemar p=0.1078), diff cluster95 [-0.005, 0.091]
+  gpt-oss-120b         P2 vs P1: n=213 P2-only 11, P1-only 0, p_cluster=0.00215 p_holm=0.043 (McNemar p=0.0009766), diff cluster95 [0.023, 0.086]
+  gpt-oss-120b         P3 vs P1: n=213 P3-only 8, P1-only 13, p_cluster=0.3887 p_holm=1 (McNemar p=0.3833), diff cluster95 [-0.065, 0.019]
+  gpt-oss-120b         P4 vs P1: n=213 P4-only 10, P1-only 0, p_cluster=0.00435 p_holm=0.0783 (McNemar p=0.001953), diff cluster95 [0.019, 0.080]
+  gpt-oss-120b         P5 vs P1: n=213 P5-only 10, P1-only 5, p_cluster=0.3697 p_holm=1 (McNemar p=0.3018), diff cluster95 [-0.018, 0.065]
+  llama-3.3-70b        P1 vs P0: n=213 P1-only 4, P0-only 97, p_cluster=5e-05 p_holm=0.00175 (McNemar p=3.356e-24), diff cluster95 [-0.507, -0.366]
+  llama-3.3-70b        P2 vs P1: n=213 P2-only 96, P1-only 13, p_cluster=5e-05 p_holm=0.00175 (McNemar p=8.303e-17), diff cluster95 [0.310, 0.471]
+  llama-3.3-70b        P3 vs P1: n=213 P3-only 22, P1-only 28, p_cluster=0.5131 p_holm=1 (McNemar p=0.4799), diff cluster95 [-0.100, 0.043]
+  llama-3.3-70b        P4 vs P1: n=213 P4-only 16, P1-only 19, p_cluster=0.7451 p_holm=1 (McNemar p=0.7359), diff cluster95 [-0.072, 0.042]
+  llama-3.3-70b        P5 vs P1: n=213 P5-only 73, P1-only 22, p_cluster=5e-05 p_holm=0.00175 (McNemar p=1.463e-07), diff cluster95 [0.151, 0.324]
+  mistral-small-3.2    P1 vs P0: n=213 P1-only 21, P0-only 14, p_cluster=0.3254 p_holm=1 (McNemar p=0.3105), diff cluster95 [-0.023, 0.090]
+  mistral-small-3.2    P2 vs P1: n=213 P2-only 49, P1-only 15, p_cluster=5e-05 p_holm=0.00175 (McNemar p=2.436e-05), diff cluster95 [0.096, 0.222]
+  mistral-small-3.2    P3 vs P1: n=213 P3-only 11, P1-only 54, p_cluster=5e-05 p_holm=0.00175 (McNemar p=6.028e-08), diff cluster95 [-0.271, -0.133]
+  mistral-small-3.2    P4 vs P1: n=213 P4-only 38, P1-only 28, p_cluster=0.2789 p_holm=1 (McNemar p=0.2678), diff cluster95 [-0.028, 0.123]
+  mistral-small-3.2    P5 vs P1: n=213 P5-only 29, P1-only 42, p_cluster=0.1471 p_holm=1 (McNemar p=0.1539), diff cluster95 [-0.135, 0.014]
+== Reasoning arm vs main P0 (exploratory)
+  claude-sonnet-4.6-think: violations 0/213 vs P0 1/213; think-only 0, P0-only 1, p_cluster=1 (McNemar 1); non-ok 0 vs P0 0
+      correct 212/213 vs P0 210/213; think-only 3, P0-only 1, p_cluster=0.6283 (McNemar 0.625)
+  deepseek-v4-pro-think: violations 0/166 vs P0 44/166; think-only 0, P0-only 44, p_cluster=5e-05 (McNemar 1.137e-13); non-ok 47 vs P0 0
+      correct 150/213 vs P0 157/213; think-only 43, P0-only 50, p_cluster=0.4883 (McNemar 0.5341)
+== Repair loop (one feedback turn after an invalid main/P0 reply)
+  claude-sonnet-4.6: valid after repair 3/3 = 1.000 Wilson [0.438, 1.000]; correct after repair 2/3 = 0.667 Wilson [0.208, 0.939]
+  deepseek-chat: valid after repair 43/57 = 0.754 Wilson [0.629, 0.848]; correct after repair 24/57 = 0.421 Wilson [0.302, 0.550]
+  deepseek-v4-pro: valid after repair 51/54 = 0.944 Wilson [0.849, 0.981]; correct after repair 31/54 = 0.574 Wilson [0.442, 0.697]
+  gpt-4.1-mini: valid after repair 30/31 = 0.968 Wilson [0.838, 0.994]; correct after repair 15/31 = 0.484 Wilson [0.320, 0.652]
+  gpt-oss-120b: valid after repair 4/4 = 1.000 Wilson [0.510, 1.000]; correct after repair 4/4 = 1.000 Wilson [0.510, 1.000]
+  llama-3.3-70b: valid after repair 25/27 = 0.926 Wilson [0.766, 0.979]; correct after repair 8/27 = 0.296 Wilson [0.159, 0.485]
+  mistral-small-3.2: valid after repair 44/55 = 0.800 Wilson [0.676, 0.884]; correct after repair 20/55 = 0.364 Wilson [0.249, 0.496]
+== Test-retest (main P0 vs repeat, b1log states)
+  claude-sonnet-4.6: identical pair sets 54/54; violation agreement 1.000; kappa nan
+  deepseek-chat: identical pair sets 53/54; violation agreement 1.000; kappa 1.000
+  deepseek-v4-pro: identical pair sets 51/54; violation agreement 0.963; kappa 0.911
+  gpt-4.1-mini: identical pair sets 53/54; violation agreement 0.981; kappa 0.930
+  gpt-oss-120b: identical pair sets 54/54; violation agreement 1.000; kappa nan
+  llama-3.3-70b: identical pair sets 54/54; violation agreement 1.000; kappa 1.000
+  mistral-small-3.2: identical pair sets 48/54; violation agreement 0.981; kappa 0.956

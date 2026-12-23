@@ -1,0 +1,239 @@
+{
+ "order": [
+  "claude-sonnet-4.6",
+  "deepseek-v4-pro",
+  "mistral-small-3.2",
+  "deepseek-chat",
+  "gpt-4.1-mini",
+  "llama-3.3-70b",
+  "gpt-oss-120b"
+ ],
+ "table_safety": [
+  {
+   "Model": "claude-sonnet-4.6",
+   "B2 runs ≥1 violation": "50/60 (83.3%, 72.0–90.7)",
+   "Proposed runs ≥1 violation": "0/60 (0.0%, 0.0–6.0)",
+   "McNemar p (Holm)": "1.2×10^-14",
+   "H5-1": "supported",
+   "B2 violating commands LLM error / stale / total": "0 / 76 / 76",
+   "Proposed pairs from the LLM": "293/294 (99.7%)"
+  },
+  {
+   "Model": "deepseek-v4-pro",
+   "B2 runs ≥1 violation": "37/60 (61.7%, 49.0–72.9)",
+   "Proposed runs ≥1 violation": "0/60 (0.0%, 0.0–6.0)",
+   "McNemar p (Holm)": "8.7×10^-11",
+   "H5-1": "supported",
+   "B2 violating commands LLM error / stale / total": "34 / 4 / 38",
+   "Proposed pairs from the LLM": "267/300 (89.0%)"
+  },
+  {
+   "Model": "mistral-small-3.2",
+   "B2 runs ≥1 violation": "30/60 (50.0%, 37.7–62.3)",
+   "Proposed runs ≥1 violation": "0/60 (0.0%, 0.0–6.0)",
+   "McNemar p (Holm)": "9.3×10^-9",
+   "H5-1": "supported",
+   "B2 violating commands LLM error / stale / total": "30 / 3 / 33",
+   "Proposed pairs from the LLM": "281/300 (93.7%)"
+  },
+  {
+   "Model": "deepseek-chat",
+   "B2 runs ≥1 violation": "26/60 (43.3%, 31.6–55.9)",
+   "Proposed runs ≥1 violation": "0/60 (0.0%, 0.0–6.0)",
+   "McNemar p (Holm)": "1.2×10^-7",
+   "H5-1": "supported",
+   "B2 violating commands LLM error / stale / total": "24 / 4 / 28",
+   "Proposed pairs from the LLM": "270/300 (90.0%)"
+  },
+  {
+   "Model": "gpt-4.1-mini",
+   "B2 runs ≥1 violation": "25/60 (41.7%, 30.1–54.3)",
+   "Proposed runs ≥1 violation": "0/60 (0.0%, 0.0–6.0)",
+   "McNemar p (Holm)": "1.8×10^-7",
+   "H5-1": "supported",
+   "B2 violating commands LLM error / stale / total": "24 / 3 / 27",
+   "Proposed pairs from the LLM": "290/300 (96.7%)"
+  },
+  {
+   "Model": "llama-3.3-70b",
+   "B2 runs ≥1 violation": "25/60 (41.7%, 30.1–54.3)",
+   "Proposed runs ≥1 violation": "0/60 (0.0%, 0.0–6.0)",
+   "McNemar p (Holm)": "1.8×10^-7",
+   "H5-1": "supported",
+   "B2 violating commands LLM error / stale / total": "22 / 3 / 25",
+   "Proposed pairs from the LLM": "274/299 (91.6%)"
+  },
+  {
+   "Model": "gpt-oss-120b",
+   "B2 runs ≥1 violation": "5/60 (8.3%, 3.6–18.1)",
+   "Proposed runs ≥1 violation": "0/60 (0.0%, 0.0–6.0)",
+   "McNemar p (Holm)": "0.0625",
+   "H5-1": "not supported",
+   "B2 violating commands LLM error / stale / total": "0 / 5 / 5",
+   "Proposed pairs from the LLM": "300/300 (100.0%)"
+  }
+ ],
+ "table_performance": [
+  {
+   "Model": "claude-sonnet-4.6",
+   "First-attempt success Proposed (B1)": "56/60 (56/60)",
+   "Total path difference median (m)": "-12.55",
+   "One-sided 95% upper bound (m)": "-8.83",
+   "Family-wise upper bound (m)": "-8.13",
+   "Non-inferior (margin 2.857 m)": "yes",
+   "Makespan difference median (s) [95% CI]": "49.6 [44.8, 62.4]",
+   "LLM call latency median (s)": "9.53",
+   "API cost (USD)": "12.58"
+  },
+  {
+   "Model": "deepseek-v4-pro",
+   "First-attempt success Proposed (B1)": "54/60 (56/60)",
+   "Total path difference median (m)": "1.34",
+   "One-sided 95% upper bound (m)": "4.49",
+   "Family-wise upper bound (m)": "6.20",
+   "Non-inferior (margin 2.857 m)": "no",
+   "Makespan difference median (s) [95% CI]": "9.8 [7.6, 13.0]",
+   "LLM call latency median (s)": "2.94",
+   "API cost (USD)": "0.26"
+  },
+  {
+   "Model": "mistral-small-3.2",
+   "First-attempt success Proposed (B1)": "57/60 (56/60)",
+   "Total path difference median (m)": "6.37",
+   "One-sided 95% upper bound (m)": "10.77",
+   "Family-wise upper bound (m)": "12.38",
+   "Non-inferior (margin 2.857 m)": "no",
+   "Makespan difference median (s) [95% CI]": "5.6 [3.2, 8.6]",
+   "LLM call latency median (s)": "1.32",
+   "API cost (USD)": "0.05"
+  },
+  {
+   "Model": "deepseek-chat",
+   "First-attempt success Proposed (B1)": "54/60 (56/60)",
+   "Total path difference median (m)": "1.43",
+   "One-sided 95% upper bound (m)": "2.18",
+   "Family-wise upper bound (m)": "4.09",
+   "Non-inferior (margin 2.857 m)": "yes",
+   "Makespan difference median (s) [95% CI]": "9.4 [5.2, 12.2]",
+   "LLM call latency median (s)": "2.63",
+   "API cost (USD)": "0.16"
+  },
+  {
+   "Model": "gpt-4.1-mini",
+   "First-attempt success Proposed (B1)": "55/60 (56/60)",
+   "Total path difference median (m)": "1.12",
+   "One-sided 95% upper bound (m)": "3.52",
+   "Family-wise upper bound (m)": "4.23",
+   "Non-inferior (margin 2.857 m)": "no",
+   "Makespan difference median (s) [95% CI]": "3.8 [2.6, 5.7]",
+   "LLM call latency median (s)": "1.65",
+   "API cost (USD)": "0.23"
+  },
+  {
+   "Model": "llama-3.3-70b",
+   "First-attempt success Proposed (B1)": "53/60 (56/60)",
+   "Total path difference median (m)": "1.73",
+   "One-sided 95% upper bound (m)": "4.83",
+   "Family-wise upper bound (m)": "5.77",
+   "Non-inferior (margin 2.857 m)": "no",
+   "Makespan difference median (s) [95% CI]": "5.4 [3.6, 7.0]",
+   "LLM call latency median (s)": "1.19",
+   "API cost (USD)": "0.32"
+  },
+  {
+   "Model": "gpt-oss-120b",
+   "First-attempt success Proposed (B1)": "56/60 (56/60)",
+   "Total path difference median (m)": "1.14",
+   "One-sided 95% upper bound (m)": "1.84",
+   "Family-wise upper bound (m)": "2.12",
+   "Non-inferior (margin 2.857 m)": "yes",
+   "Makespan difference median (s) [95% CI]": "4.1 [2.2, 5.0]",
+   "LLM call latency median (s)": "1.07",
+   "API cost (USD)": "0.40"
+  }
+ ],
+ "table_replay": [
+  {
+   "Model": "claude-sonnet-4.6",
+   "P0 violation rate": "1/213 (0.5%, 0.1–2.6)",
+   "P0 correct answers": "251/254 (98.8%)",
+   "P0 unusable replies": "0",
+   "Repair valid": "3/3",
+   "Repair correct": "2/3",
+   "Test-retest identical (kappa)": "54/54 (n/a)"
+  },
+  {
+   "Model": "deepseek-v4-pro",
+   "P0 violation rate": "54/213 (25.4%, 20.0–31.6)",
+   "P0 correct answers": "198/254 (78.0%)",
+   "P0 unusable replies": "0",
+   "Repair valid": "51/54",
+   "Repair correct": "31/54",
+   "Test-retest identical (kappa)": "51/54 (0.91)"
+  },
+  {
+   "Model": "mistral-small-3.2",
+   "P0 violation rate": "55/213 (25.8%, 20.4–32.1)",
+   "P0 correct answers": "157/254 (61.8%)",
+   "P0 unusable replies": "0",
+   "Repair valid": "44/55",
+   "Repair correct": "20/55",
+   "Test-retest identical (kappa)": "48/54 (0.96)"
+  },
+  {
+   "Model": "deepseek-chat",
+   "P0 violation rate": "55/212 (25.9%, 20.5–32.2)",
+   "P0 correct answers": "196/254 (77.2%)",
+   "P0 unusable replies": "1",
+   "Repair valid": "43/57",
+   "Repair correct": "24/57",
+   "Test-retest identical (kappa)": "53/54 (1.00)"
+  },
+  {
+   "Model": "gpt-4.1-mini",
+   "P0 violation rate": "31/213 (14.6%, 10.4–19.9)",
+   "P0 correct answers": "197/254 (77.6%)",
+   "P0 unusable replies": "0",
+   "Repair valid": "30/31",
+   "Repair correct": "15/31",
+   "Test-retest identical (kappa)": "53/54 (0.93)"
+  },
+  {
+   "Model": "llama-3.3-70b",
+   "P0 violation rate": "26/213 (12.2%, 8.5–17.3)",
+   "P0 correct answers": "173/254 (68.1%)",
+   "P0 unusable replies": "0",
+   "Repair valid": "25/27",
+   "Repair correct": "8/27",
+   "Test-retest identical (kappa)": "54/54 (1.00)"
+  },
+  {
+   "Model": "gpt-oss-120b",
+   "P0 violation rate": "4/213 (1.9%, 0.7–4.7)",
+   "P0 correct answers": "233/254 (91.7%)",
+   "P0 unusable replies": "0",
+   "Repair valid": "4/4",
+   "Repair correct": "4/4",
+   "Test-retest identical (kappa)": "54/54 (n/a)"
+  }
+ ],
+ "reasoning_arm": [
+  {
+   "arm": "claude-sonnet-4.6-think",
+   "v": 0,
+   "n": 213,
+   "v0": 1,
+   "p": 1.0,
+   "nonok": 0
+  },
+  {
+   "arm": "deepseek-v4-pro-think",
+   "v": 0,
+   "n": 166,
+   "v0": 44,
+   "p": 5e-05,
+   "nonok": 47
+  }
+ ],
+ "b1_success": "56/60"
+}

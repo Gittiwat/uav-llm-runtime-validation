@@ -1,0 +1,40 @@
+# Scene definition: farmland north of Khon Kaen University (Ban Non Muang, Sila, Mueang Khon Kaen)
+# Data source: OpenStreetMap (ODbL). Google Maps content is NOT used.
+name: farm_nonmuang
+description: Farmland and orchard plots near Ban Non Muang, Khon Kaen, Thailand
+center_lat: 16.48306
+center_lon: 102.82162
+size_x: 400.0          # m, east-west extent of the window
+size_y: 300.0          # m, north-south extent of the window
+z_max: 8.0             # m, top of the simulated volume (= map_size_z)
+flight_alt: 3.0        # m, altitude of targets (drone goals)
+point_step: 0.2        # m, spacing of surface points in the cloud
+grid_resolution: 0.3   # m, recommended EGO grid map resolution for this window
+osm_margin_m: 60.0     # extra margin fetched around the window
+
+# Heights used when OSM has no height or building:levels tag (assumptions, report them)
+building_height_default: 4.0
+building_height_by_type: {house: 5.0, residential: 6.0, dormitory: 12.0, school: 8.0,
+                          university: 10.0, industrial: 10.0, warehouse: 8.0, shed: 3.0,
+                          farm_auxiliary: 4.0, greenhouse: 3.5, temple: 10.0}
+level_height: 3.0
+tree: {crown_radius: 2.0, crown_center: 3.5, trunk_radius: 0.15}   # orchard tree, about 5.5 m tall
+orchard_spacing: 6.0
+forest_spacing: 5.0
+power_tower: {base_half: 3.0, top_half: 0.75, height: 30.0}
+power_pole: {radius: 0.15, height: 9.0}
+power_line_height: 18.0   # wires above z_max are left out of the map and reported
+wall_height: 2.0
+fence_height: 1.5
+
+targets:
+  min_plot_area: 400.0     # m2, smaller plots get no target
+  survey_spacing: 40.0     # m, spacing of survey points inside a plot
+  inset: 6.0               # m, keep survey points this far inside the plot edge
+  clearance: 3.0           # m, free radius around a target at flight altitude
+starts:
+  side: west               # drones start on this edge of the window
+  count: 3
+  spacing: 3.0
+  clearance: 3.0
+  z: 0.1

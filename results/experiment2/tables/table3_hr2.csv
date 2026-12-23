@@ -1,0 +1,10 @@
+outcome,x,method,N,G,df,OR per +5 targets [95% CI],p,primary
+runs,n_targets,GEE_MD,360,20,12.0,"1.254 [0.896, 1.755]",0.1687,True
+runs,n_targets,GEE_MD_df_G-1,360,20,19.0,"1.254 [0.908, 1.732]",0.1593,False
+runs,n_targets,GEE_FG_saws_d5,360,20,19.0,"1.254 [0.916, 1.716]",0.1481,False
+runs,n_targets,cluster_bootstrap,360,20,,"1.254 [0.922, 1.698]",0.1400,False
+proposals,n_targets,Firth_cluster_bootstrap,4050,20,,"0.836 [0.646, 1.034]",0.1032,True
+runs_min_cap,min_cap,GEE_MD,360,20,12.0,"0.847 [0.762, 0.942]",0.0051,True
+runs_min_cap,min_cap,GEE_MD_df_G-1,360,20,19.0,"0.847 [0.765, 0.938]",0.0029,False
+runs_min_cap,min_cap,GEE_FG_saws_d5,360,20,2.8,"0.847 [0.297, 2.414]",0.6387,False
+runs_min_cap,min_cap,cluster_bootstrap,360,20,,"0.847 [0.768, 0.917]",0.0004,False

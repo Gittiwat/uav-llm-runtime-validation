@@ -1,0 +1,115 @@
+# =====================================================================
+# Stage 4 — experiment configuration (pre-registration, see docs/PREREG_stage4.md).
+# Identical to stage3.yaml except the header and the S4 block at the end.
+# Values below are DRAFT until the pre-registration is signed off; after that
+# they are frozen and must not change once the smoke test has been viewed.
+# (Original Stage 3 header follows.)
+# Stage 3 — locked experiment configuration (pre-registration).
+# ALL numeric event parameters live here; nothing is hard-coded in code.
+# scenario.py samples concrete per-run values deterministically from `seed`.
+# These values are frozen before the full campaign.
+# =====================================================================
+
+# ---- reachability / arrival (shared with mission runtime) ----
+reach_threshold: 0.5          # m; 2D dist < this => target reached (matches SPL S_i)
+max_range: 50.0               # m; default per-drone assignment range cap
+goal_z: 1.0
+goal_frame: world
+
+# ---- world / layout sampling (per-seed base layout) ----
+layout:
+  num_drones: 3
+  num_targets: 5              # base targets per run (before S2 add/remove)
+  # Targets are sampled uniformly inside these bounds (kept inside the
+  # obstacle field with margin; drones spawn at x=-20, outside the field).
+  sample_bounds: {x_min: -13.0, x_max: 13.0, y_min: -8.0, y_max: 8.0}
+  min_target_spacing: 3.0     # m; rejection-sample to keep targets apart
+  max_sampling_tries: 2000    # guard for the rejection sampler
+  # Obstacle-aware target feasibility (Fix B). A sampled target is REJECTED if its
+  # 2D clearance to the nearest ground-truth obstacle point is <= this. Tied to the
+  # ego_planner collision model: grid_map/obstacles_inflation (0.099 m) + ~one grid
+  # cell (0.1 m) margin, so the goal cell and its neighbours are free. Below this the
+  # planner reports "terminal point of the current trajectory is in obstacle" and
+  # rebounds forever (root cause of the S2 added-target failures). The obstacle map
+  # is deterministic per seed (Fix A: ObstacleShape/seed), so resampling stays
+  # reproducible on the SAME seed — never re-seeded from hardware entropy.
+  min_obstacle_clearance: 0.2
+  # Base layout targets get the same obstacle-awareness but only need to clear the
+  # HARD ego inflation bar (grid_map/obstacles_inflation = 0.099 m) — deliberately
+  # looser than the 0.2 used for added targets, so base layouts move MINIMALLY: a
+  # base target is resampled only if it actually lands inside an obstacle. Seeds
+  # whose base already clears 0.099 are byte-identical to before (e.g. 1-4); only
+  # genuinely-infeasible base targets shift (e.g. seed5 T4 was 0.019 m). Uses the
+  # same deterministic _layout_rng(seed) stream, so B1/Proposed/B2 stay matched.
+  min_base_clearance: 0.099
+  # Obstacle-map seed is tied to the run seed so the field is identical
+  # across conditions for a matched seed, and varies across seeds.
+  map_seed_equals_run_seed: true
+
+# ---- field bounds used for validity / no-fly checks ----
+field_bounds: {x_min: -15.0, x_max: 15.0, y_min: -15.0, y_max: 15.0}
+
+# ---- allocation tuning ----
+allocation:
+  # A high-priority target (S3) is treated as this many metres "closer" so the
+  # Hungarian optimiser prefers it; passed to the LLM prompt as priority info.
+  priority_weight: 25.0
+
+# ---- SPL shortest-path (obstacle-aware A*) parameters ----
+# ell_i in SPL (Anderson 2018, Eq.1) = 2D A* shortest path on a grid built from
+# the ground-truth obstacle cloud (/map_generator/global_cloud), 8-connected.
+spl:
+  grid_resolution: 0.1        # m per cell; match sim map/resolution & grid_map/resolution (0.1)
+  inflation_radius: 0.1       # m; match ego_planner grid_map/obstacles_inflation (0.099).
+                              # (0.2/0.3 fused pillars into false walls -> 48% occ ->
+                              #  reached targets marked A*-unreachable -> ell_i fell back to
+                              #  Euclidean, corrupting SPL. See ego-swarm-map-seed-bug notes.)
+  # Grid covers drone spawn (x=-20) through the field, with margin.
+  grid_bounds: {x_min: -22.0, x_max: 17.0, y_min: -12.0, y_max: 12.0}
+  snap_search_radius: 1.0     # m; if start/goal falls in an inflated cell, snap
+                              # to nearest free cell within this radius
+
+# ---- per-run control (used by the batch runner / node watchdog) ----
+run_control:
+  settle_seconds: 3.0         # wait after odom before first allocation decision
+  max_run_seconds: 420.0      # hard watchdog; exceed => ABORT (execution failure)
+  odom_timeout_seconds: 8.0   # if a drone never publishes odom => ABORT
+
+# =====================================================================
+# Scenario event definitions. Trigger times are SECONDS AFTER START;
+# scenario.py draws a concrete value from each [min,max] range per seed.
+# =====================================================================
+scenarios:
+
+  S0:                          # control: no event
+    enabled: false
+
+  S1:                          # drone failure
+    # Which drone fails is sampled per seed from this candidate set.
+    d_fail_candidates: [0, 1, 2]
+    T_fail_range: [10.0, 22.0] # s after START
+
+  S2:                          # dynamic targets
+    K_add: 2                   # new targets added at the event
+    J_remove: 1                # still-unvisited targets removed at the event
+    T_target_range: [10.0, 22.0]
+    # New targets sampled in the same layout.sample_bounds with spacing.
+
+  S3:                          # priority / constraint
+    # Per seed, pick one mode from this set.
+    mode_candidates: [priority, constraint]
+    T_prio_range: [10.0, 22.0]
+    # -- priority mode --
+    deadline_seconds: 20.0     # s after the event for the elevated target
+    # -- constraint mode: pick one sub-mode per seed --
+    constraint_submodes: [nofly, range_limit]
+    # no-fly polygon: axis-aligned rectangle [x_min,y_min,x_max,y_max]
+    # (a fixed candidate region; drones must not enter it after the event)
+    nofly_rect: [-2.0, -2.0, 4.0, 4.0]
+    range_limit: 15.0          # m; reduced max_range applied to one drone
+
+  S4:                          # Stage 4: per-drone range limits (constraint reasoning)
+    T_limit_range: [10.0, 22.0]      # s after START; one event per run
+    k_candidates: [1, 2]             # number of drones that get a range cap
+    range_limit_range: [10.0, 15.0]  # m; cap drawn per constrained drone
+

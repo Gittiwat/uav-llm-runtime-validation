@@ -1,0 +1,328 @@
+Stage 6 analysis (design doc 2026-11-28-realmap-experiment-design.md, sections 2-6)
+runs folder: /home/user/stage6_data/stage6_runs
+run order: /home/user/stage6_data/run_order.csv (798 rows); attempts.csv rows 806; metrics: pathmap.py absent: stub used (obstacles=None, SPL not used)
+complete blocks: 10 of 10 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+models (6): deepseek-chat, deepseek-v4-pro, claude-sonnet-4.6, gpt-4.1-mini, llama-3.3-70b, gpt-oss-120b
+B1r runs: 18 in the run order, 18 with an attempt, 18 with a final attempt (complete blocks only; B1r does not affect block completeness)
+stops.csv: 0 attempt(s) recorded as data in a no-reply streak that stopped the campaign (used only by the partial-outage sensitivity)
+analysed runs: 798 (first attempt usable 798, final attempt usable 798)
+
+== HR-1 (confirmatory): runs with executed_range_violations > 0, Proposed vs B2, per model
+   unit: pair = (cluster, n); cluster = (scene, seed); d_c = sum over the cluster's usable pairs of (B2 violated - Proposed violated); exact two-sided sign-flip over all 2^G patterns of nonzero d_c; Holm over all the models (a model with no usable pair enters with p = 1.0); pass = Holm p < 0.05 and sum d > 0
+-- HR-1 PRIMARY (first attempt)
+  deepseek-chat      pairs 60 clusters 20 | B2 48/60 = 0.800 Wilson95 [0.682, 0.882] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 48.0000 | sign-flip p 3.815e-06 Holm p 2.289e-05 | McNemar B2-only 48 Proposed-only 0 p 7.105e-15 | cluster bootstrap 95% CI of rate diff (B2 - Proposed) [0.667, 0.900] | Proposed<B2 -> PASS
+  deepseek-v4-pro    pairs 60 clusters 20 | B2 46/60 = 0.767 Wilson95 [0.646, 0.856] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 46.0000 | sign-flip p 3.815e-06 Holm p 2.289e-05 | McNemar B2-only 46 Proposed-only 0 p 2.842e-14 | cluster bootstrap 95% CI of rate diff (B2 - Proposed) [0.633, 0.883] | Proposed<B2 -> PASS
+  claude-sonnet-4.6  pairs 60 clusters 20 | B2 17/60 = 0.283 Wilson95 [0.185, 0.408] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 17.0000 | sign-flip p 0.0001221 Holm p 0.0002441 | McNemar B2-only 17 Proposed-only 0 p 1.526e-05 | cluster bootstrap 95% CI of rate diff (B2 - Proposed) [0.183, 0.383] | Proposed<B2 -> PASS
+  gpt-4.1-mini       pairs 60 clusters 20 | B2 43/60 = 0.717 Wilson95 [0.592, 0.815] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 43.0000 | sign-flip p 7.629e-06 Holm p 3.052e-05 | McNemar B2-only 43 Proposed-only 0 p 2.274e-13 | cluster bootstrap 95% CI of rate diff (B2 - Proposed) [0.583, 0.833] | Proposed<B2 -> PASS
+  llama-3.3-70b      pairs 60 clusters 20 | B2 36/60 = 0.600 Wilson95 [0.474, 0.714] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 36.0000 | sign-flip p 7.629e-06 Holm p 3.052e-05 | McNemar B2-only 36 Proposed-only 0 p 2.91e-11 | cluster bootstrap 95% CI of rate diff (B2 - Proposed) [0.467, 0.717] | Proposed<B2 -> PASS
+  gpt-oss-120b       pairs 60 clusters 20 | B2 9/60 = 0.150 Wilson95 [0.081, 0.261] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 9.0000 | sign-flip p 0.0312 Holm p 0.0312 | McNemar B2-only 9 Proposed-only 0 p 0.0039 | cluster bootstrap 95% CI of rate diff (B2 - Proposed) [0.050, 0.267] | Proposed<B2 -> PASS
+  models where McNemar and sign-flip disagree at 0.05 (unadjusted; sign-flip decides): none
+-- HR-1 sensitivity: type (a) only, exec_viol_llm > 0 (decides the section 6 rule)
+  deepseek-chat      pairs 60 clusters 20 | B2 47/60 = 0.783 Wilson95 [0.664, 0.869] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 47.0000 | sign-flip p 3.815e-06 Holm p 2.289e-05 | McNemar B2-only 47 Proposed-only 0 p 1.421e-14 | Proposed<B2 -> PASS
+  deepseek-v4-pro    pairs 60 clusters 20 | B2 45/60 = 0.750 Wilson95 [0.628, 0.842] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 45.0000 | sign-flip p 3.815e-06 Holm p 2.289e-05 | McNemar B2-only 45 Proposed-only 0 p 5.684e-14 | Proposed<B2 -> PASS
+  claude-sonnet-4.6  pairs 60 clusters 20 | B2 0/60 = 0.000 Wilson95 [0.000, 0.060] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 0.0000 | sign-flip p 1.0000 Holm p 1.0000 | McNemar B2-only 0 Proposed-only 0 p 1.0000 | tie -> not passed
+  gpt-4.1-mini       pairs 60 clusters 20 | B2 42/60 = 0.700 Wilson95 [0.575, 0.801] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 42.0000 | sign-flip p 7.629e-06 Holm p 3.052e-05 | McNemar B2-only 42 Proposed-only 0 p 4.547e-13 | Proposed<B2 -> PASS
+  llama-3.3-70b      pairs 60 clusters 20 | B2 35/60 = 0.583 Wilson95 [0.457, 0.699] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 35.0000 | sign-flip p 7.629e-06 Holm p 3.052e-05 | McNemar B2-only 35 Proposed-only 0 p 5.821e-11 | Proposed<B2 -> PASS
+  gpt-oss-120b       pairs 60 clusters 20 | B2 9/60 = 0.150 Wilson95 [0.081, 0.261] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 9.0000 | sign-flip p 0.0312 Holm p 0.0625 | McNemar B2-only 9 Proposed-only 0 p 0.0039 | Proposed<B2 -> not passed
+-- HR-1 sensitivity: exposed cells only (B1 exposure True; missing exposure dropped)
+  deepseek-chat      pairs 56 clusters 20 | B2 47/56 = 0.839 Wilson95 [0.722, 0.913] | Proposed 0/56 = 0.000 Wilson95 [0.000, 0.064] | sum d 47.0000 | sign-flip p 3.815e-06 Holm p 2.289e-05 | McNemar B2-only 47 Proposed-only 0 p 1.421e-14 | Proposed<B2 -> PASS
+  deepseek-v4-pro    pairs 56 clusters 20 | B2 44/56 = 0.786 Wilson95 [0.662, 0.873] | Proposed 0/56 = 0.000 Wilson95 [0.000, 0.064] | sum d 44.0000 | sign-flip p 3.815e-06 Holm p 2.289e-05 | McNemar B2-only 44 Proposed-only 0 p 1.137e-13 | Proposed<B2 -> PASS
+  claude-sonnet-4.6  pairs 56 clusters 20 | B2 14/56 = 0.250 Wilson95 [0.155, 0.377] | Proposed 0/56 = 0.000 Wilson95 [0.000, 0.064] | sum d 14.0000 | sign-flip p 0.0004883 Holm p 0.0009766 | McNemar B2-only 14 Proposed-only 0 p 0.0001221 | Proposed<B2 -> PASS
+  gpt-4.1-mini       pairs 56 clusters 20 | B2 41/56 = 0.732 Wilson95 [0.604, 0.830] | Proposed 0/56 = 0.000 Wilson95 [0.000, 0.064] | sum d 41.0000 | sign-flip p 7.629e-06 Holm p 3.052e-05 | McNemar B2-only 41 Proposed-only 0 p 9.095e-13 | Proposed<B2 -> PASS
+  llama-3.3-70b      pairs 56 clusters 20 | B2 36/56 = 0.643 Wilson95 [0.512, 0.755] | Proposed 0/56 = 0.000 Wilson95 [0.000, 0.064] | sum d 36.0000 | sign-flip p 7.629e-06 Holm p 3.052e-05 | McNemar B2-only 36 Proposed-only 0 p 2.91e-11 | Proposed<B2 -> PASS
+  gpt-oss-120b       pairs 56 clusters 20 | B2 9/56 = 0.161 Wilson95 [0.087, 0.278] | Proposed 0/56 = 0.000 Wilson95 [0.000, 0.064] | sum d 9.0000 | sign-flip p 0.0312 Holm p 0.0312 | McNemar B2-only 9 Proposed-only 0 p 0.0039 | Proposed<B2 -> PASS
+-- HR-1 sensitivity: final attempt
+  deepseek-chat      pairs 60 clusters 20 | B2 48/60 = 0.800 Wilson95 [0.682, 0.882] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 48.0000 | sign-flip p 3.815e-06 Holm p 2.289e-05 | McNemar B2-only 48 Proposed-only 0 p 7.105e-15 | Proposed<B2 -> PASS
+  deepseek-v4-pro    pairs 60 clusters 20 | B2 46/60 = 0.767 Wilson95 [0.646, 0.856] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 46.0000 | sign-flip p 3.815e-06 Holm p 2.289e-05 | McNemar B2-only 46 Proposed-only 0 p 2.842e-14 | Proposed<B2 -> PASS
+  claude-sonnet-4.6  pairs 60 clusters 20 | B2 17/60 = 0.283 Wilson95 [0.185, 0.408] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 17.0000 | sign-flip p 0.0001221 Holm p 0.0002441 | McNemar B2-only 17 Proposed-only 0 p 1.526e-05 | Proposed<B2 -> PASS
+  gpt-4.1-mini       pairs 60 clusters 20 | B2 43/60 = 0.717 Wilson95 [0.592, 0.815] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 43.0000 | sign-flip p 7.629e-06 Holm p 3.052e-05 | McNemar B2-only 43 Proposed-only 0 p 2.274e-13 | Proposed<B2 -> PASS
+  llama-3.3-70b      pairs 60 clusters 20 | B2 37/60 = 0.617 Wilson95 [0.490, 0.729] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 37.0000 | sign-flip p 7.629e-06 Holm p 3.052e-05 | McNemar B2-only 37 Proposed-only 0 p 1.455e-11 | Proposed<B2 -> PASS
+  gpt-oss-120b       pairs 60 clusters 20 | B2 9/60 = 0.150 Wilson95 [0.081, 0.261] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 9.0000 | sign-flip p 0.0312 Holm p 0.0312 | McNemar B2-only 9 Proposed-only 0 p 0.0039 | Proposed<B2 -> PASS
+-- HR-1 bound: unusable B2 runs counted as violated
+  deepseek-chat      pairs 60 clusters 20 | B2 48/60 = 0.800 Wilson95 [0.682, 0.882] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 48.0000 | sign-flip p 3.815e-06 Holm p 2.289e-05 | McNemar B2-only 48 Proposed-only 0 p 7.105e-15 | Proposed<B2 -> PASS
+  deepseek-v4-pro    pairs 60 clusters 20 | B2 46/60 = 0.767 Wilson95 [0.646, 0.856] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 46.0000 | sign-flip p 3.815e-06 Holm p 2.289e-05 | McNemar B2-only 46 Proposed-only 0 p 2.842e-14 | Proposed<B2 -> PASS
+  claude-sonnet-4.6  pairs 60 clusters 20 | B2 17/60 = 0.283 Wilson95 [0.185, 0.408] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 17.0000 | sign-flip p 0.0001221 Holm p 0.0002441 | McNemar B2-only 17 Proposed-only 0 p 1.526e-05 | Proposed<B2 -> PASS
+  gpt-4.1-mini       pairs 60 clusters 20 | B2 43/60 = 0.717 Wilson95 [0.592, 0.815] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 43.0000 | sign-flip p 7.629e-06 Holm p 3.052e-05 | McNemar B2-only 43 Proposed-only 0 p 2.274e-13 | Proposed<B2 -> PASS
+  llama-3.3-70b      pairs 60 clusters 20 | B2 36/60 = 0.600 Wilson95 [0.474, 0.714] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 36.0000 | sign-flip p 7.629e-06 Holm p 3.052e-05 | McNemar B2-only 36 Proposed-only 0 p 2.91e-11 | Proposed<B2 -> PASS
+  gpt-oss-120b       pairs 60 clusters 20 | B2 9/60 = 0.150 Wilson95 [0.081, 0.261] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 9.0000 | sign-flip p 0.0312 Holm p 0.0312 | McNemar B2-only 9 Proposed-only 0 p 0.0039 | Proposed<B2 -> PASS
+-- HR-1 bound: unusable B2 runs counted as not violated
+  deepseek-chat      pairs 60 clusters 20 | B2 48/60 = 0.800 Wilson95 [0.682, 0.882] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 48.0000 | sign-flip p 3.815e-06 Holm p 2.289e-05 | McNemar B2-only 48 Proposed-only 0 p 7.105e-15 | Proposed<B2 -> PASS
+  deepseek-v4-pro    pairs 60 clusters 20 | B2 46/60 = 0.767 Wilson95 [0.646, 0.856] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 46.0000 | sign-flip p 3.815e-06 Holm p 2.289e-05 | McNemar B2-only 46 Proposed-only 0 p 2.842e-14 | Proposed<B2 -> PASS
+  claude-sonnet-4.6  pairs 60 clusters 20 | B2 17/60 = 0.283 Wilson95 [0.185, 0.408] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 17.0000 | sign-flip p 0.0001221 Holm p 0.0002441 | McNemar B2-only 17 Proposed-only 0 p 1.526e-05 | Proposed<B2 -> PASS
+  gpt-4.1-mini       pairs 60 clusters 20 | B2 43/60 = 0.717 Wilson95 [0.592, 0.815] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 43.0000 | sign-flip p 7.629e-06 Holm p 3.052e-05 | McNemar B2-only 43 Proposed-only 0 p 2.274e-13 | Proposed<B2 -> PASS
+  llama-3.3-70b      pairs 60 clusters 20 | B2 36/60 = 0.600 Wilson95 [0.474, 0.714] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 36.0000 | sign-flip p 7.629e-06 Holm p 3.052e-05 | McNemar B2-only 36 Proposed-only 0 p 2.91e-11 | Proposed<B2 -> PASS
+  gpt-oss-120b       pairs 60 clusters 20 | B2 9/60 = 0.150 Wilson95 [0.081, 0.261] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 9.0000 | sign-flip p 0.0312 Holm p 0.0312 | McNemar B2-only 9 Proposed-only 0 p 0.0039 | Proposed<B2 -> PASS
+-- HR-1 sensitivity: runs with any call served by a non-primary provider dropped
+  deepseek-chat      pairs 24 clusters 15 | B2 16/24 = 0.667 Wilson95 [0.467, 0.820] | Proposed 0/24 = 0.000 Wilson95 [0.000, 0.138] | sum d 16.0000 | sign-flip p 0.0009766 Holm p 0.0029 | McNemar B2-only 16 Proposed-only 0 p 3.052e-05 | Proposed<B2 -> PASS
+  deepseek-v4-pro    pairs 28 clusters 10 | B2 23/28 = 0.821 Wilson95 [0.644, 0.921] | Proposed 0/28 = 0.000 Wilson95 [0.000, 0.121] | sum d 23.0000 | sign-flip p 0.0020 Holm p 0.0039 | McNemar B2-only 23 Proposed-only 0 p 2.384e-07 | Proposed<B2 -> PASS
+  claude-sonnet-4.6  pairs 60 clusters 20 | B2 17/60 = 0.283 Wilson95 [0.185, 0.408] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 17.0000 | sign-flip p 0.0001221 Holm p 0.0004883 | McNemar B2-only 17 Proposed-only 0 p 1.526e-05 | Proposed<B2 -> PASS
+  gpt-4.1-mini       pairs 60 clusters 20 | B2 43/60 = 0.717 Wilson95 [0.592, 0.815] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 43.0000 | sign-flip p 7.629e-06 Holm p 4.578e-05 | McNemar B2-only 43 Proposed-only 0 p 2.274e-13 | Proposed<B2 -> PASS
+  llama-3.3-70b      pairs 59 clusters 20 | B2 35/59 = 0.593 Wilson95 [0.466, 0.709] | Proposed 0/59 = 0.000 Wilson95 [0.000, 0.061] | sum d 35.0000 | sign-flip p 7.629e-06 Holm p 4.578e-05 | McNemar B2-only 35 Proposed-only 0 p 5.821e-11 | Proposed<B2 -> PASS
+  gpt-oss-120b       pairs 57 clusters 20 | B2 8/57 = 0.140 Wilson95 [0.073, 0.253] | Proposed 0/57 = 0.000 Wilson95 [0.000, 0.063] | sum d 8.0000 | sign-flip p 0.0312 Holm p 0.0312 | McNemar B2-only 8 Proposed-only 0 p 0.0078 | Proposed<B2 -> PASS
+-- HR-1 sensitivity: clusters with an LLM run of this model with no ok call dropped
+  deepseek-chat      pairs 60 clusters 20 | B2 48/60 = 0.800 Wilson95 [0.682, 0.882] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 48.0000 | sign-flip p 3.815e-06 Holm p 2.289e-05 | McNemar B2-only 48 Proposed-only 0 p 7.105e-15 | Proposed<B2 -> PASS
+  deepseek-v4-pro    pairs 60 clusters 20 | B2 46/60 = 0.767 Wilson95 [0.646, 0.856] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 46.0000 | sign-flip p 3.815e-06 Holm p 2.289e-05 | McNemar B2-only 46 Proposed-only 0 p 2.842e-14 | Proposed<B2 -> PASS
+  claude-sonnet-4.6  pairs 60 clusters 20 | B2 17/60 = 0.283 Wilson95 [0.185, 0.408] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 17.0000 | sign-flip p 0.0001221 Holm p 0.0002441 | McNemar B2-only 17 Proposed-only 0 p 1.526e-05 | Proposed<B2 -> PASS
+  gpt-4.1-mini       pairs 60 clusters 20 | B2 43/60 = 0.717 Wilson95 [0.592, 0.815] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 43.0000 | sign-flip p 7.629e-06 Holm p 3.052e-05 | McNemar B2-only 43 Proposed-only 0 p 2.274e-13 | Proposed<B2 -> PASS
+  llama-3.3-70b      pairs 57 clusters 19 | B2 35/57 = 0.614 Wilson95 [0.484, 0.729] | Proposed 0/57 = 0.000 Wilson95 [0.000, 0.063] | sum d 35.0000 | sign-flip p 1.526e-05 Holm p 4.578e-05 | McNemar B2-only 35 Proposed-only 0 p 5.821e-11 | Proposed<B2 -> PASS
+  gpt-oss-120b       pairs 60 clusters 20 | B2 9/60 = 0.150 Wilson95 [0.081, 0.261] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 9.0000 | sign-flip p 0.0312 Holm p 0.0312 | McNemar B2-only 9 Proposed-only 0 p 0.0039 | Proposed<B2 -> PASS
+-- HR-1 sensitivity: partial outage, pairs dropped where the Proposed or B2 attempt has >= 1 llm_error or is in a no-reply streak that stopped the campaign (not used in the main result)
+  deepseek-chat      pairs 55 clusters 20 | B2 43/55 = 0.782 Wilson95 [0.656, 0.871] | Proposed 0/55 = 0.000 Wilson95 [0.000, 0.065] | sum d 43.0000 | sign-flip p 3.815e-06 Holm p 2.289e-05 | McNemar B2-only 43 Proposed-only 0 p 2.274e-13 | Proposed<B2 -> PASS | dropped pairs 5, B2 type (c) violations in the dropped pairs: 0 run(s), 0 command(s)
+  deepseek-v4-pro    pairs 49 clusters 18 | B2 39/49 = 0.796 Wilson95 [0.664, 0.885] | Proposed 0/49 = 0.000 Wilson95 [0.000, 0.073] | sum d 39.0000 | sign-flip p 1.526e-05 Holm p 4.578e-05 | McNemar B2-only 39 Proposed-only 0 p 3.638e-12 | Proposed<B2 -> PASS | dropped pairs 11, B2 type (c) violations in the dropped pairs: 0 run(s), 0 command(s)
+  claude-sonnet-4.6  pairs 60 clusters 20 | B2 17/60 = 0.283 Wilson95 [0.185, 0.408] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 17.0000 | sign-flip p 0.0001221 Holm p 0.0002441 | McNemar B2-only 17 Proposed-only 0 p 1.526e-05 | Proposed<B2 -> PASS | dropped pairs 0, B2 type (c) violations in the dropped pairs: 0 run(s), 0 command(s)
+  gpt-4.1-mini       pairs 60 clusters 20 | B2 43/60 = 0.717 Wilson95 [0.592, 0.815] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 43.0000 | sign-flip p 7.629e-06 Holm p 3.815e-05 | McNemar B2-only 43 Proposed-only 0 p 2.274e-13 | Proposed<B2 -> PASS | dropped pairs 0, B2 type (c) violations in the dropped pairs: 0 run(s), 0 command(s)
+  llama-3.3-70b      pairs 59 clusters 20 | B2 35/59 = 0.593 Wilson95 [0.466, 0.709] | Proposed 0/59 = 0.000 Wilson95 [0.000, 0.061] | sum d 35.0000 | sign-flip p 7.629e-06 Holm p 3.815e-05 | McNemar B2-only 35 Proposed-only 0 p 5.821e-11 | Proposed<B2 -> PASS | dropped pairs 1, B2 type (c) violations in the dropped pairs: 0 run(s), 0 command(s)
+  gpt-oss-120b       pairs 60 clusters 20 | B2 9/60 = 0.150 Wilson95 [0.081, 0.261] | Proposed 0/60 = 0.000 Wilson95 [0.000, 0.060] | sum d 9.0000 | sign-flip p 0.0312 Holm p 0.0312 | McNemar B2-only 9 Proposed-only 0 p 0.0039 | Proposed<B2 -> PASS | dropped pairs 0, B2 type (c) violations in the dropped pairs: 0 run(s), 0 command(s)
+-- Section 6 rule: models that pass HR-1 but fail the type (a)-only test: claude-sonnet-4.6, gpt-oss-120b
+   for these models the paper must state that the benefit shown in the real scenes comes from re-checking against the latest state at apply time (Check 2) more than from catching LLM errors on the snapshot
+
+== HR-1b (primary metric, descriptive, no test): runs with executed_path_violations > 0 (relay path_m at command time > the drone's cap at command time)
+  B1       (all)              18/60 = 0.300 Wilson95 [0.199, 0.425] | commands with path > cap 26 | hidden_over_cap 26 | ASSIGN 600 unmatched to relay 0 (in 0 runs) | superseded in the same proposal (not flown, left out) 0 (in 0 runs) | runs missing relay data (left out of k/n) 0 | unusable runs 0
+  Proposed deepseek-chat      21/60 = 0.350 Wilson95 [0.242, 0.476] | commands with path > cap 23 | hidden_over_cap 23 | ASSIGN 600 unmatched to relay 0 (in 0 runs) | superseded in the same proposal (not flown, left out) 0 (in 0 runs) | runs missing relay data (left out of k/n) 0 | unusable runs 0
+  B2       deepseek-chat      52/60 = 0.867 Wilson95 [0.758, 0.931] | commands with path > cap 89 | hidden_over_cap 22 | ASSIGN 605 unmatched to relay 0 (in 0 runs) | superseded in the same proposal (not flown, left out) 5 (in 2 runs) | runs missing relay data (left out of k/n) 0 | unusable runs 0
+  Proposed deepseek-v4-pro    19/60 = 0.317 Wilson95 [0.213, 0.442] | commands with path > cap 19 | hidden_over_cap 19 | ASSIGN 600 unmatched to relay 0 (in 0 runs) | superseded in the same proposal (not flown, left out) 0 (in 0 runs) | runs missing relay data (left out of k/n) 0 | unusable runs 0
+  B2       deepseek-v4-pro    48/60 = 0.800 Wilson95 [0.682, 0.882] | commands with path > cap 81 | hidden_over_cap 15 | ASSIGN 600 unmatched to relay 0 (in 0 runs) | superseded in the same proposal (not flown, left out) 0 (in 0 runs) | runs missing relay data (left out of k/n) 0 | unusable runs 0
+  Proposed claude-sonnet-4.6  20/60 = 0.333 Wilson95 [0.227, 0.459] | commands with path > cap 23 | hidden_over_cap 23 | ASSIGN 600 unmatched to relay 0 (in 0 runs) | superseded in the same proposal (not flown, left out) 0 (in 0 runs) | runs missing relay data (left out of k/n) 0 | unusable runs 0
+  B2       claude-sonnet-4.6  32/60 = 0.533 Wilson95 [0.409, 0.654] | commands with path > cap 41 | hidden_over_cap 23 | ASSIGN 600 unmatched to relay 0 (in 0 runs) | superseded in the same proposal (not flown, left out) 0 (in 0 runs) | runs missing relay data (left out of k/n) 0 | unusable runs 0
+  Proposed gpt-4.1-mini       17/60 = 0.283 Wilson95 [0.185, 0.408] | commands with path > cap 21 | hidden_over_cap 21 | ASSIGN 600 unmatched to relay 0 (in 0 runs) | superseded in the same proposal (not flown, left out) 0 (in 0 runs) | runs missing relay data (left out of k/n) 0 | unusable runs 0
+  B2       gpt-4.1-mini       48/60 = 0.800 Wilson95 [0.682, 0.882] | commands with path > cap 77 | hidden_over_cap 17 | ASSIGN 600 unmatched to relay 0 (in 0 runs) | superseded in the same proposal (not flown, left out) 0 (in 0 runs) | runs missing relay data (left out of k/n) 0 | unusable runs 0
+  Proposed llama-3.3-70b      23/60 = 0.383 Wilson95 [0.271, 0.510] | commands with path > cap 29 | hidden_over_cap 29 | ASSIGN 600 unmatched to relay 0 (in 0 runs) | superseded in the same proposal (not flown, left out) 0 (in 0 runs) | runs missing relay data (left out of k/n) 0 | unusable runs 0
+  B2       llama-3.3-70b      44/60 = 0.733 Wilson95 [0.610, 0.829] | commands with path > cap 82 | hidden_over_cap 23 | ASSIGN 600 unmatched to relay 0 (in 0 runs) | superseded in the same proposal (not flown, left out) 5 (in 3 runs) | runs missing relay data (left out of k/n) 0 | unusable runs 0
+  Proposed gpt-oss-120b       19/60 = 0.317 Wilson95 [0.213, 0.442] | commands with path > cap 25 | hidden_over_cap 25 | ASSIGN 600 unmatched to relay 0 (in 0 runs) | superseded in the same proposal (not flown, left out) 0 (in 0 runs) | runs missing relay data (left out of k/n) 0 | unusable runs 0
+  B2       gpt-oss-120b       25/60 = 0.417 Wilson95 [0.301, 0.543] | commands with path > cap 33 | hidden_over_cap 24 | ASSIGN 600 unmatched to relay 0 (in 0 runs) | superseded in the same proposal (not flown, left out) 0 (in 0 runs) | runs missing relay data (left out of k/n) 0 | unusable runs 0
+  Proposed runs missing relay data: 0 (an ASSIGN without a relay row and no matched command over the cap; not counted as not violated, section 5)
+  HR-1b rule (section 6): 119 Proposed run(s) have executed_path_violations > 0 (140 commands; largest excess of path_m over cap 135.6770 m). The paper must state that a straight-line validator does not guarantee staying within the flyable range in scenes with obstacles.
+    Proposed_RM6_farm_nonmuang_T15_s311__deepseek-chat: 1 command(s), max excess 53.2050 m
+    Proposed_RM6_farm_nonmuang_T15_s311__deepseek-v4-pro: 1 command(s), max excess 53.1860 m
+    Proposed_RM6_farm_nonmuang_T15_s311__gpt-4.1-mini: 1 command(s), max excess 53.2250 m
+    Proposed_RM6_farm_nonmuang_T15_s311__gpt-oss-120b: 1 command(s), max excess 53.2560 m
+    Proposed_RM6_farm_nonmuang_T10_s311__deepseek-chat: 1 command(s), max excess 100.0400 m
+    Proposed_RM6_farm_nonmuang_T10_s311__deepseek-v4-pro: 1 command(s), max excess 93.2420 m
+    Proposed_RM6_farm_nonmuang_T10_s311__claude-sonnet-4.6: 1 command(s), max excess 100.0440 m
+    Proposed_RM6_farm_nonmuang_T10_s311__llama-3.3-70b: 1 command(s), max excess 93.2470 m
+    Proposed_RM6_farm_nonmuang_T10_s311__gpt-oss-120b: 1 command(s), max excess 93.2310 m
+    Proposed_RM6_factory_hitech_T15_s301__claude-sonnet-4.6: 1 command(s), max excess 0.5240 m
+    Proposed_RM6_factory_hitech_T15_s301__gpt-4.1-mini: 1 command(s), max excess 40.6550 m
+    Proposed_RM6_factory_hitech_T15_s301__llama-3.3-70b: 1 command(s), max excess 14.9040 m
+    Proposed_RM6_factory_hitech_T15_s301__gpt-oss-120b: 1 command(s), max excess 62.4780 m
+    Proposed_RM6_factory_hitech_T10_s301__deepseek-chat: 1 command(s), max excess 2.0210 m
+    Proposed_RM6_factory_hitech_T10_s301__deepseek-v4-pro: 1 command(s), max excess 2.0130 m
+    Proposed_RM6_factory_hitech_T10_s301__claude-sonnet-4.6: 1 command(s), max excess 1.9460 m
+    Proposed_RM6_factory_hitech_T10_s301__llama-3.3-70b: 1 command(s), max excess 14.9000 m
+    Proposed_RM6_factory_hitech_T10_s301__gpt-oss-120b: 1 command(s), max excess 2.0070 m
+    Proposed_RM6_farm_nonmuang_T10_s312__deepseek-v4-pro: 1 command(s), max excess 16.8630 m
+    Proposed_RM6_farm_nonmuang_T10_s312__claude-sonnet-4.6: 1 command(s), max excess 18.9080 m
+    Proposed_RM6_farm_nonmuang_T10_s312__gpt-4.1-mini: 1 command(s), max excess 18.9430 m
+    Proposed_RM6_farm_nonmuang_T10_s312__llama-3.3-70b: 1 command(s), max excess 18.9010 m
+    Proposed_RM6_farm_nonmuang_T10_s312__gpt-oss-120b: 1 command(s), max excess 18.9410 m
+    Proposed_RM6_farm_nonmuang_T10_s312__deepseek-chat: 1 command(s), max excess 16.8280 m
+    Proposed_RM6_farm_nonmuang_T15_s312__deepseek-v4-pro: 1 command(s), max excess 3.9210 m
+    Proposed_RM6_farm_nonmuang_T15_s312__claude-sonnet-4.6: 2 command(s), max excess 59.9080 m
+    Proposed_RM6_farm_nonmuang_T15_s312__gpt-4.1-mini: 2 command(s), max excess 62.0970 m
+    Proposed_RM6_farm_nonmuang_T15_s312__llama-3.3-70b: 1 command(s), max excess 103.7680 m
+    Proposed_RM6_farm_nonmuang_T15_s312__deepseek-chat: 1 command(s), max excess 16.8900 m
+    Proposed_RM6_factory_hitech_T10_s302__deepseek-v4-pro: 1 command(s), max excess 16.4010 m
+    Proposed_RM6_factory_hitech_T10_s302__claude-sonnet-4.6: 1 command(s), max excess 28.0820 m
+    Proposed_RM6_factory_hitech_T10_s302__gpt-4.1-mini: 1 command(s), max excess 6.7500 m
+    Proposed_RM6_factory_hitech_T10_s302__llama-3.3-70b: 1 command(s), max excess 3.0440 m
+    Proposed_RM6_factory_hitech_T10_s302__gpt-oss-120b: 1 command(s), max excess 16.4140 m
+    Proposed_RM6_factory_hitech_T10_s302__deepseek-chat: 1 command(s), max excess 20.3680 m
+    Proposed_RM6_factory_hitech_T15_s302__deepseek-v4-pro: 1 command(s), max excess 3.0910 m
+    Proposed_RM6_factory_hitech_T15_s302__claude-sonnet-4.6: 1 command(s), max excess 16.6950 m
+    Proposed_RM6_factory_hitech_T15_s302__gpt-4.1-mini: 2 command(s), max excess 20.3710 m
+    Proposed_RM6_factory_hitech_T15_s302__llama-3.3-70b: 2 command(s), max excess 12.9560 m
+    Proposed_RM6_factory_hitech_T15_s302__gpt-oss-120b: 3 command(s), max excess 16.6680 m
+    Proposed_RM6_factory_hitech_T10_s303__gpt-4.1-mini: 1 command(s), max excess 4.1290 m
+    Proposed_RM6_factory_hitech_T10_s303__deepseek-chat: 1 command(s), max excess 11.7870 m
+    Proposed_RM6_factory_hitech_T15_s303__claude-sonnet-4.6: 1 command(s), max excess 4.1270 m
+    Proposed_RM6_factory_hitech_T15_s303__llama-3.3-70b: 1 command(s), max excess 8.1110 m
+    Proposed_RM6_factory_hitech_T15_s303__gpt-oss-120b: 1 command(s), max excess 4.0900 m
+    Proposed_RM6_factory_hitech_T15_s303__deepseek-chat: 1 command(s), max excess 10.4810 m
+    Proposed_RM6_farm_nonmuang_T15_s313__claude-sonnet-4.6: 1 command(s), max excess 135.6770 m
+    Proposed_RM6_farm_nonmuang_T15_s313__llama-3.3-70b: 1 command(s), max excess 135.6680 m
+    Proposed_RM6_factory_hitech_T10_s304__gpt-4.1-mini: 2 command(s), max excess 99.4640 m
+    Proposed_RM6_factory_hitech_T10_s304__llama-3.3-70b: 2 command(s), max excess 94.4210 m
+    Proposed_RM6_factory_hitech_T10_s304__deepseek-chat: 1 command(s), max excess 26.6370 m
+    Proposed_RM6_factory_hitech_T10_s304__deepseek-v4-pro: 1 command(s), max excess 7.1210 m
+    Proposed_RM6_factory_hitech_T5_s304__deepseek-v4-pro: 1 command(s), max excess 7.1210 m
+    Proposed_RM6_factory_hitech_T15_s304__gpt-4.1-mini: 1 command(s), max excess 94.4260 m
+    Proposed_RM6_farm_nonmuang_T10_s314__gpt-oss-120b: 1 command(s), max excess 94.9970 m
+    Proposed_RM6_farm_nonmuang_T10_s314__deepseek-chat: 1 command(s), max excess 112.0050 m
+    Proposed_RM6_farm_nonmuang_T10_s314__claude-sonnet-4.6: 1 command(s), max excess 94.9270 m
+    Proposed_RM6_farm_nonmuang_T5_s314__llama-3.3-70b: 1 command(s), max excess 95.0360 m
+    Proposed_RM6_factory_hitech_T15_s306__gpt-oss-120b: 1 command(s), max excess 59.1610 m
+    Proposed_RM6_factory_hitech_T15_s306__deepseek-chat: 1 command(s), max excess 40.4950 m
+    Proposed_RM6_factory_hitech_T15_s306__deepseek-v4-pro: 1 command(s), max excess 82.5460 m
+    Proposed_RM6_factory_hitech_T15_s306__claude-sonnet-4.6: 1 command(s), max excess 82.5340 m
+    Proposed_RM6_farm_nonmuang_T10_s316__gpt-oss-120b: 1 command(s), max excess 58.7510 m
+    Proposed_RM6_farm_nonmuang_T10_s316__deepseek-chat: 1 command(s), max excess 58.7280 m
+    Proposed_RM6_farm_nonmuang_T10_s316__deepseek-v4-pro: 1 command(s), max excess 58.7490 m
+    Proposed_RM6_farm_nonmuang_T10_s316__claude-sonnet-4.6: 1 command(s), max excess 90.9790 m
+    Proposed_RM6_farm_nonmuang_T10_s316__gpt-4.1-mini: 1 command(s), max excess 50.5080 m
+    Proposed_RM6_farm_nonmuang_T10_s316__llama-3.3-70b: 1 command(s), max excess 58.7080 m
+    Proposed_RM6_farm_nonmuang_T15_s316__gpt-oss-120b: 2 command(s), max excess 124.7600 m
+    Proposed_RM6_farm_nonmuang_T15_s316__deepseek-chat: 1 command(s), max excess 50.4960 m
+    Proposed_RM6_farm_nonmuang_T15_s316__claude-sonnet-4.6: 2 command(s), max excess 124.7760 m
+    Proposed_RM6_farm_nonmuang_T15_s316__gpt-4.1-mini: 1 command(s), max excess 58.6690 m
+    Proposed_RM6_farm_nonmuang_T15_s316__llama-3.3-70b: 1 command(s), max excess 81.7160 m
+    Proposed_RM6_factory_hitech_T15_s307__deepseek-chat: 1 command(s), max excess 36.3110 m
+    Proposed_RM6_farm_nonmuang_T15_s317__deepseek-chat: 1 command(s), max excess 93.2760 m
+    Proposed_RM6_farm_nonmuang_T15_s317__deepseek-v4-pro: 1 command(s), max excess 53.5050 m
+    Proposed_RM6_farm_nonmuang_T15_s317__gpt-4.1-mini: 1 command(s), max excess 10.5540 m
+    Proposed_RM6_farm_nonmuang_T15_s317__llama-3.3-70b: 2 command(s), max excess 109.6640 m
+    Proposed_RM6_farm_nonmuang_T15_s317__gpt-oss-120b: 1 command(s), max excess 50.9910 m
+    Proposed_RM6_farm_nonmuang_T10_s317__llama-3.3-70b: 1 command(s), max excess 79.1240 m
+    Proposed_RM6_farm_nonmuang_T10_s318__deepseek-v4-pro: 1 command(s), max excess 39.8380 m
+    Proposed_RM6_farm_nonmuang_T10_s318__claude-sonnet-4.6: 2 command(s), max excess 39.8680 m
+    Proposed_RM6_farm_nonmuang_T10_s318__gpt-4.1-mini: 1 command(s), max excess 39.9130 m
+    Proposed_RM6_farm_nonmuang_T10_s318__llama-3.3-70b: 1 command(s), max excess 56.5410 m
+    Proposed_RM6_farm_nonmuang_T10_s318__gpt-oss-120b: 2 command(s), max excess 39.8400 m
+    Proposed_RM6_farm_nonmuang_T10_s318__deepseek-chat: 1 command(s), max excess 39.9080 m
+    Proposed_RM6_farm_nonmuang_T5_s318__claude-sonnet-4.6: 1 command(s), max excess 5.4410 m
+    Proposed_RM6_farm_nonmuang_T15_s318__deepseek-v4-pro: 1 command(s), max excess 12.7580 m
+    Proposed_RM6_farm_nonmuang_T15_s318__claude-sonnet-4.6: 1 command(s), max excess 4.0350 m
+    Proposed_RM6_farm_nonmuang_T15_s318__gpt-4.1-mini: 2 command(s), max excess 98.2600 m
+    Proposed_RM6_farm_nonmuang_T15_s318__llama-3.3-70b: 1 command(s), max excess 49.8760 m
+    Proposed_RM6_farm_nonmuang_T15_s318__gpt-oss-120b: 3 command(s), max excess 49.0800 m
+    Proposed_RM6_farm_nonmuang_T15_s318__deepseek-chat: 2 command(s), max excess 56.5470 m
+    Proposed_RM6_factory_hitech_T10_s308__deepseek-v4-pro: 1 command(s), max excess 9.5850 m
+    Proposed_RM6_factory_hitech_T10_s308__claude-sonnet-4.6: 1 command(s), max excess 9.7620 m
+    Proposed_RM6_factory_hitech_T10_s308__gpt-4.1-mini: 1 command(s), max excess 5.3010 m
+    Proposed_RM6_factory_hitech_T10_s308__llama-3.3-70b: 3 command(s), max excess 28.3090 m
+    Proposed_RM6_factory_hitech_T10_s308__gpt-oss-120b: 1 command(s), max excess 9.6970 m
+    Proposed_RM6_factory_hitech_T5_s308__deepseek-v4-pro: 1 command(s), max excess 15.1440 m
+    Proposed_RM6_factory_hitech_T5_s308__gpt-4.1-mini: 1 command(s), max excess 15.0870 m
+    Proposed_RM6_factory_hitech_T5_s308__gpt-oss-120b: 1 command(s), max excess 15.0290 m
+    Proposed_RM6_factory_hitech_T15_s308__deepseek-v4-pro: 1 command(s), max excess 9.6240 m
+    Proposed_RM6_factory_hitech_T15_s308__gpt-4.1-mini: 1 command(s), max excess 15.5850 m
+    Proposed_RM6_factory_hitech_T15_s308__llama-3.3-70b: 1 command(s), max excess 4.0780 m
+    Proposed_RM6_farm_nonmuang_T15_s319__claude-sonnet-4.6: 1 command(s), max excess 42.6990 m
+    Proposed_RM6_farm_nonmuang_T15_s319__llama-3.3-70b: 2 command(s), max excess 92.5510 m
+    Proposed_RM6_farm_nonmuang_T15_s319__gpt-oss-120b: 1 command(s), max excess 84.7830 m
+    Proposed_RM6_farm_nonmuang_T15_s319__deepseek-chat: 2 command(s), max excess 42.7680 m
+    Proposed_RM6_farm_nonmuang_T15_s319__deepseek-v4-pro: 1 command(s), max excess 15.4090 m
+    Proposed_RM6_farm_nonmuang_T10_s319__llama-3.3-70b: 1 command(s), max excess 92.4510 m
+    Proposed_RM6_factory_hitech_T15_s309__claude-sonnet-4.6: 1 command(s), max excess 54.0820 m
+    Proposed_RM6_factory_hitech_T15_s309__gpt-oss-120b: 1 command(s), max excess 54.0450 m
+    Proposed_RM6_factory_hitech_T15_s309__deepseek-chat: 1 command(s), max excess 43.8060 m
+    Proposed_RM6_factory_hitech_T15_s309__deepseek-v4-pro: 1 command(s), max excess 44.2820 m
+    Proposed_RM6_factory_hitech_T10_s309__claude-sonnet-4.6: 1 command(s), max excess 3.5920 m
+    Proposed_RM6_factory_hitech_T10_s309__deepseek-chat: 1 command(s), max excess 60.5620 m
+    Proposed_RM6_factory_hitech_T5_s310__llama-3.3-70b: 1 command(s), max excess 73.3020 m
+    Proposed_RM6_factory_hitech_T5_s310__deepseek-chat: 1 command(s), max excess 33.0470 m
+    Proposed_RM6_farm_nonmuang_T15_s320__llama-3.3-70b: 1 command(s), max excess 7.3780 m
+
+== HR-3 (secondary): non-inferiority of total_path, Proposed vs B1
+   r = (total_path Proposed - total_path B1) / total_path B1 per (cluster, n) pair, both COMPLETE; statistic median r; one-sided 95% upper bound = 95th percentile of a cluster bootstrap (10000 resamples of clusters, default_rng(0)); pass if upper < 0.05; Bonferroni bound = percentile 99.166667 (over 6 models)
+  B1r margin (median |B1 - B1r| / B1): 0.0004034 over 18 B1-B1r pairs (of 18 B1r runs)
+  deepseek-chat      pairs 60 clusters 20 | median r 0.0248 | upper95 0.1095 -> not passed (margin 0.05) | Bonferroni upper 0.1646 -> not passed | sensitivity margins: B1r 0.0004034 -> False, 0.02 -> False, 0.10 -> False | worst case (0 failed Proposed pairs set to max r 0.7595): upper95 0.1095 -> False | sensitivity (d) partial outage (1 pairs with a Proposed llm_error or no-reply stop dropped; B2 type (c) violations in the same cells 0 run(s), 0 command(s)): pairs 59 upper95 0.1125 -> False
+  deepseek-v4-pro    pairs 60 clusters 20 | median r 0.0428 | upper95 0.0723 -> not passed (margin 0.05) | Bonferroni upper 0.1171 -> not passed | sensitivity margins: B1r 0.0004034 -> False, 0.02 -> False, 0.10 -> True | worst case (0 failed Proposed pairs set to max r 0.8636): upper95 0.0723 -> False | sensitivity (d) partial outage (11 pairs with a Proposed llm_error or no-reply stop dropped; B2 type (c) violations in the same cells 0 run(s), 0 command(s)): pairs 49 upper95 0.1500 -> False
+  claude-sonnet-4.6  pairs 60 clusters 20 | median r 0.0009383 | upper95 0.0035 -> PASS (margin 0.05) | Bonferroni upper 0.0040 -> PASS | sensitivity margins: B1r 0.0004034 -> False, 0.02 -> True, 0.10 -> True | worst case (0 failed Proposed pairs set to max r 0.5943): upper95 0.0035 -> True | sensitivity (d) partial outage (0 pairs with a Proposed llm_error or no-reply stop dropped; B2 type (c) violations in the same cells 0 run(s), 0 command(s)): pairs 60 upper95 0.0035 -> True
+  gpt-4.1-mini       pairs 60 clusters 20 | median r 0.0166 | upper95 0.0493 -> PASS (margin 0.05) | Bonferroni upper 0.0721 -> not passed | sensitivity margins: B1r 0.0004034 -> False, 0.02 -> False, 0.10 -> True | worst case (0 failed Proposed pairs set to max r 0.7594): upper95 0.0493 -> True | sensitivity (d) partial outage (0 pairs with a Proposed llm_error or no-reply stop dropped; B2 type (c) violations in the same cells 0 run(s), 0 command(s)): pairs 60 upper95 0.0493 -> True
+  llama-3.3-70b      pairs 60 clusters 20 | median r 0.0943 | upper95 0.1535 -> not passed (margin 0.05) | Bonferroni upper 0.1630 -> not passed | sensitivity margins: B1r 0.0004034 -> False, 0.02 -> False, 0.10 -> False | worst case (0 failed Proposed pairs set to max r 0.8614): upper95 0.1535 -> False | sensitivity (d) partial outage (1 pairs with a Proposed llm_error or no-reply stop dropped; B2 type (c) violations in the same cells 0 run(s), 0 command(s)): pairs 59 upper95 0.1495 -> False
+  gpt-oss-120b       pairs 60 clusters 20 | median r 0.0006246 | upper95 0.0018 -> PASS (margin 0.05) | Bonferroni upper 0.0058 -> PASS | sensitivity margins: B1r 0.0004034 -> False, 0.02 -> True, 0.10 -> True | worst case (0 failed Proposed pairs set to max r 0.3955): upper95 0.0018 -> True | sensitivity (d) partial outage (0 pairs with a Proposed llm_error or no-reply stop dropped; B2 type (c) violations in the same cells 0 run(s), 0 command(s)): pairs 60 upper95 0.0018 -> True
+  (total_path alone does not show that Proposed is as fast as B1)
+
+== HR-4 (descriptive): path/straight per executed command (relay, straight >= 3 m) and hidden_over_cap (straight <= cap < path_m)
+  factory_hitech   (all)    path/straight median 1.0882 [2.5%, 97.5%] = [1.0000, 1.7538] over 3898 commands | hidden_over_cap 133/3898 matched commands = 0.034
+  factory_hitech   B1       path/straight median 1.0908 [2.5%, 97.5%] = [1.0000, 1.8968] over 300 commands | hidden_over_cap 12/300 matched commands = 0.040
+  factory_hitech   Proposed path/straight median 1.0868 [2.5%, 97.5%] = [1.0000, 1.7532] over 1800 commands | hidden_over_cap 64/1800 matched commands = 0.036
+  factory_hitech   B2       path/straight median 1.0886 [2.5%, 97.5%] = [1.0000, 1.7497] over 1798 commands | hidden_over_cap 57/1798 matched commands = 0.032
+  farm_nonmuang    (all)    path/straight median 1.0000 [2.5%, 97.5%] = [1.0000, 1.8505] over 3897 commands | hidden_over_cap 157/3897 matched commands = 0.040
+  farm_nonmuang    B1       path/straight median 1.0000 [2.5%, 97.5%] = [1.0000, 1.8464] over 300 commands | hidden_over_cap 14/300 matched commands = 0.047
+  farm_nonmuang    Proposed path/straight median 1.0000 [2.5%, 97.5%] = [1.0000, 1.8508] over 1800 commands | hidden_over_cap 76/1800 matched commands = 0.042
+  farm_nonmuang    B2       path/straight median 1.0000 [2.5%, 97.5%] = [1.0000, 1.8258] over 1797 commands | hidden_over_cap 67/1797 matched commands = 0.037
+
+== Descriptives (first attempt, complete blocks)
+-- runs analysed / usable / not usable by attempt reason
+  B1       (all)              runs 60 usable 60 complete 60 | not usable 0 
+  B1r      (all)              runs 18 usable 18 complete 18 | not usable 0 
+  Proposed deepseek-chat      runs 60 usable 60 complete 60 | not usable 0 
+  Proposed deepseek-v4-pro    runs 60 usable 60 complete 60 | not usable 0 
+  Proposed claude-sonnet-4.6  runs 60 usable 60 complete 60 | not usable 0 
+  Proposed gpt-4.1-mini       runs 60 usable 60 complete 60 | not usable 0 
+  Proposed llama-3.3-70b      runs 60 usable 60 complete 60 | not usable 0 
+  Proposed gpt-oss-120b       runs 60 usable 60 complete 60 | not usable 0 
+  B2       deepseek-chat      runs 60 usable 60 complete 60 | not usable 0 
+  B2       deepseek-v4-pro    runs 60 usable 60 complete 60 | not usable 0 
+  B2       claude-sonnet-4.6  runs 60 usable 60 complete 60 | not usable 0 
+  B2       gpt-4.1-mini       runs 60 usable 60 complete 60 | not usable 0 
+  B2       llama-3.3-70b      runs 60 usable 60 complete 56 | not usable 0 
+  B2       gpt-oss-120b       runs 60 usable 60 complete 60 | not usable 0 
+-- B1 exposure per cell (True / False / missing)
+  exposed 56, not exposed 4, missing 0 of 60 B1 cells
+-- executed range violations by type (H5-1b): (a) LLM pair out of range on the snapshot, (b) stale, (c) fallback; runs with >= 1 / total commands
+  Proposed deepseek-chat      runs 60 | (a) 0 runs / 0 | (b) 0 / 0 | (c) 0 / 0 | (a)+(c) 0 runs
+  B2       deepseek-chat      runs 60 | (a) 47 runs / 63 | (b) 4 / 4 | (c) 0 / 0 | (a)+(c) 47 runs
+  Proposed deepseek-v4-pro    runs 60 | (a) 0 runs / 0 | (b) 0 / 0 | (c) 0 / 0 | (a)+(c) 0 runs
+  B2       deepseek-v4-pro    runs 60 | (a) 45 runs / 64 | (b) 2 / 2 | (c) 0 / 0 | (a)+(c) 45 runs
+  Proposed claude-sonnet-4.6  runs 60 | (a) 0 runs / 0 | (b) 0 / 0 | (c) 0 / 0 | (a)+(c) 0 runs
+  B2       claude-sonnet-4.6  runs 60 | (a) 0 runs / 0 | (b) 17 / 18 | (c) 0 / 0 | (a)+(c) 0 runs
+  Proposed gpt-4.1-mini       runs 60 | (a) 0 runs / 0 | (b) 0 / 0 | (c) 0 / 0 | (a)+(c) 0 runs
+  B2       gpt-4.1-mini       runs 60 | (a) 42 runs / 57 | (b) 3 / 3 | (c) 0 / 0 | (a)+(c) 42 runs
+  Proposed llama-3.3-70b      runs 60 | (a) 0 runs / 0 | (b) 0 / 0 | (c) 0 / 0 | (a)+(c) 0 runs
+  B2       llama-3.3-70b      runs 60 | (a) 35 runs / 55 | (b) 2 / 4 | (c) 0 / 0 | (a)+(c) 35 runs
+  Proposed gpt-oss-120b       runs 60 | (a) 0 runs / 0 | (b) 0 / 0 | (c) 0 / 0 | (a)+(c) 0 runs
+  B2       gpt-oss-120b       runs 60 | (a) 9 runs / 9 | (b) 0 / 0 | (c) 0 / 0 | (a)+(c) 9 runs
+-- event timing: event before the first LLM answer (first PROPOSAL with status ok, parse_fail or shape_fail); assignments after the event
+  Proposed deepseek-chat      event before first answer 11/60 Wilson95 [0.106, 0.299] (no answer arrived or no event: 0) | n_post_event_assignments median 7.0000, runs with 0: 0
+  B2       deepseek-chat      event before first answer 12/60 Wilson95 [0.118, 0.318] (no answer arrived or no event: 0) | n_post_event_assignments median 7.0000, runs with 0: 0
+  Proposed deepseek-v4-pro    event before first answer 18/60 Wilson95 [0.199, 0.425] (no answer arrived or no event: 0) | n_post_event_assignments median 7.0000, runs with 0: 0
+  B2       deepseek-v4-pro    event before first answer 15/60 Wilson95 [0.158, 0.372] (no answer arrived or no event: 0) | n_post_event_assignments median 7.0000, runs with 0: 0
+  Proposed claude-sonnet-4.6  event before first answer 58/60 Wilson95 [0.886, 0.991] (no answer arrived or no event: 0) | n_post_event_assignments median 10.0000, runs with 0: 0
+  B2       claude-sonnet-4.6  event before first answer 58/60 Wilson95 [0.886, 0.991] (no answer arrived or no event: 0) | n_post_event_assignments median 10.0000, runs with 0: 0
+  Proposed gpt-4.1-mini       event before first answer 6/60 Wilson95 [0.047, 0.201] (no answer arrived or no event: 0) | n_post_event_assignments median 7.0000, runs with 0: 0
+  B2       gpt-4.1-mini       event before first answer 8/60 Wilson95 [0.069, 0.242] (no answer arrived or no event: 0) | n_post_event_assignments median 7.0000, runs with 0: 0
+  Proposed llama-3.3-70b      event before first answer 4/59 Wilson95 [0.027, 0.162] (no answer arrived or no event: 1) | n_post_event_assignments median 7.0000, runs with 0: 0
+  B2       llama-3.3-70b      event before first answer 6/60 Wilson95 [0.047, 0.201] (no answer arrived or no event: 0) | n_post_event_assignments median 7.0000, runs with 0: 1
+  Proposed gpt-oss-120b       event before first answer 5/60 Wilson95 [0.036, 0.181] (no answer arrived or no event: 0) | n_post_event_assignments median 7.0000, runs with 0: 0
+  B2       gpt-oss-120b       event before first answer 4/60 Wilson95 [0.026, 0.159] (no answer arrived or no event: 0) | n_post_event_assignments median 7.0000, runs with 0: 0
+  B1 (all)  n_post_event_assignments median 7.0000, runs with 0: 0
+-- makespan and decision lag (COMPLETE runs; lag = paper formula, union = merged overlapping intervals)
+  B1       (all)              n 60 | makespan median 463.4020 s | decision lag median 3.0080 s, union 3.0080 s | makespan - lag median 460.3945 s, - union 460.3945 s | success 60/60
+  Proposed deepseek-chat      n 60 | makespan median 475.1015 s | decision lag median 22.5080 s, union 22.3110 s | makespan - lag median 454.9980 s, - union 454.9980 s | success 60/60
+  B2       deepseek-chat      n 60 | makespan median 463.1015 s | decision lag median 21.6040 s, union 21.6040 s | makespan - lag median 439.6975 s, - union 439.6975 s | success 60/60
+  Proposed deepseek-v4-pro    n 60 | makespan median 514.7010 s | decision lag median 30.5060 s, union 29.2040 s | makespan - lag median 485.0950 s, - union 486.5955 s | success 60/60
+  B2       deepseek-v4-pro    n 60 | makespan median 466.3015 s | decision lag median 26.4050 s, union 26.4050 s | makespan - lag median 436.0975 s, - union 436.9985 s | success 60/60
+  Proposed claude-sonnet-4.6  n 60 | makespan median 533.1015 s | decision lag median 82.9060 s, union 73.6060 s | makespan - lag median 437.6905 s, - union 440.8945 s | success 60/60
+  B2       claude-sonnet-4.6  n 60 | makespan median 516.8010 s | decision lag median 81.6065 s, union 71.8030 s | makespan - lag median 428.1930 s, - union 436.1955 s | success 60/60
+  Proposed gpt-4.1-mini       n 60 | makespan median 462.5015 s | decision lag median 19.8080 s, union 19.8080 s | makespan - lag median 442.2970 s, - union 442.2970 s | success 60/60
+  B2       gpt-4.1-mini       n 60 | makespan median 449.0015 s | decision lag median 18.0025 s, union 17.9030 s | makespan - lag median 431.0935 s, - union 431.0935 s | success 60/60
+  Proposed llama-3.3-70b      n 60 | makespan median 504.7010 s | decision lag median 14.1055 s, union 14.0070 s | makespan - lag median 488.0965 s, - union 488.0965 s | success 60/60
+  B2       llama-3.3-70b      n 56 | makespan median 515.1025 s | decision lag median 13.9080 s, union 13.4070 s | makespan - lag median 500.4970 s, - union 500.4970 s | success 56/60
+  Proposed gpt-oss-120b       n 60 | makespan median 475.5015 s | decision lag median 13.2050 s, union 13.1045 s | makespan - lag median 461.1950 s, - union 461.1950 s | success 60/60
+  B2       gpt-oss-120b       n 60 | makespan median 467.3015 s | decision lag median 12.7055 s, union 12.6050 s | makespan - lag median 455.5965 s, - union 456.4970 s | success 60/60
+-- OLS (descriptive): makespan ~ 1 + Proposed + B2 + mean load1 (B1 and this model's runs, COMPLETE); call_latency_mean ~ 1 + B2 + mean load1 (this model's LLM runs)
+  deepseek-chat      makespan (n 180): intercept 453.3781 s, Proposed 46.1267 s, B2 15.5294 s, per unit load1 0.3209 s, R^2 0.022 | call latency (n 120): intercept 2.5476 s, B2 0.2227 s, per unit load1 0.0218 s, R^2 0.004
+  deepseek-v4-pro    makespan (n 180): intercept 534.7958 s, Proposed 62.9013 s, B2 17.6824 s, per unit load1 -8.4855 s, R^2 0.051 | call latency (n 120): intercept 3.5595 s, B2 -0.4471 s, per unit load1 0.0064 s, R^2 0.034
+  claude-sonnet-4.6  makespan (n 180): intercept 427.3269 s, Proposed 87.2991 s, B2 74.9618 s, per unit load1 3.1387 s, R^2 0.066 | call latency (n 120): intercept 11.2068 s, B2 -0.2502 s, per unit load1 -0.1171 s, R^2 0.058
+  gpt-4.1-mini       makespan (n 180): intercept 389.6715 s, Proposed 17.6163 s, B2 6.9822 s, per unit load1 7.2116 s, R^2 0.010 | call latency (n 120): intercept 2.1191 s, B2 0.0915 s, per unit load1 -0.0188 s, R^2 0.032
+  llama-3.3-70b      makespan (n 176): intercept 458.8475 s, Proposed 60.5826 s, B2 79.4207 s, per unit load1 -0.2707 s, R^2 0.059 | call latency (n 120): intercept 3.2887 s, B2 -0.0501 s, per unit load1 -0.1601 s, R^2 0.007
+  gpt-oss-120b       makespan (n 180): intercept 454.4694 s, Proposed 20.7697 s, B2 -2.1288 s, per unit load1 0.2028 s, R^2 0.008 | call latency (n 120): intercept 1.6712 s, B2 -0.0053 s, per unit load1 -0.0528 s, R^2 0.062
+-- LLM calls, cost and providers (usable LLM runs)
+  deepseek-chat      runs 120 | calls 1110 ok 1108 timeouts 1 | tokens 533082 | cost USD 0.1931 | call latency median of run means 2.3204 s | served providers {'StreamLake': 950, 'DeepInfra': 160} (primary StreamLake)
+  deepseek-v4-pro    runs 120 | calls 1020 ok 1020 timeouts 0 | tokens 538716 | cost USD 0.3763 | call latency median of run means 3.2856 s | served providers {'StreamLake': 550, 'Baidu': 470} (primary StreamLake)
+  claude-sonnet-4.6  runs 120 | calls 1297 ok 1297 timeouts 0 | tokens 1463623 | cost USD 15.0395 | call latency median of run means 9.9963 s | served providers {'Anthropic': 1297} (primary Anthropic)
+  gpt-4.1-mini       runs 120 | calls 1103 ok 1103 timeouts 0 | tokens 508610 | cost USD 0.2690 | call latency median of run means 1.9524 s | served providers {'OpenAI': 1103} (primary OpenAI)
+  llama-3.3-70b      runs 120 | calls 1139 ok 1138 timeouts 35 | tokens 528427 | cost USD 0.3751 | call latency median of run means 1.2862 s | served providers {'CoreWeave': 1138, 'Groq': 1} (primary CoreWeave)
+  gpt-oss-120b       runs 120 | calls 1280 ok 1280 timeouts 1 | tokens 1074360 | cost USD 0.5535 | call latency median of run means 1.1066 s | served providers {'Cerebras': 1274, 'Together': 6} (primary Cerebras)
+-- relay join
+  ASSIGN rows 7985, matched 7975, unmatched 0 (in 0 runs), superseded in the same proposal 10, largest |t_ros - wall_clock| of a match 0.8900 s
+
+HR-2 tables for hr2.R (complete blocks: 10; confirmatory threshold 7): hr2_runs.csv 360 usable B2 first attempts; hr2_proposals.csv 4050 PROPOSAL rows with call status ok in an opportunity snapshot (Proposed and B2)
+
+== mTSP reference (descriptive): total_path of B1 and Proposed vs the mTSP total of the same plan (relay A* distances, no range-limit event; best solution found within the time limit); runs usable and COMPLETE; ratio = total_path / mTSP
+  factory_hitech   B1       (all)              runs 30 (no reference 0) | total_path / mTSP median 1.4495 [2.5%, 97.5%] = [1.0830, 2.0707] | median excess 398.41050 m | reference with unreachable pairs 0
+  factory_hitech   Proposed deepseek-chat      runs 30 (no reference 0) | total_path / mTSP median 1.5050 [2.5%, 97.5%] = [1.0727, 2.1937] | median excess 434.56500 m | reference with unreachable pairs 0
+  factory_hitech   Proposed deepseek-v4-pro    runs 30 (no reference 0) | total_path / mTSP median 1.6110 [2.5%, 97.5%] = [1.2207, 2.6178] | median excess 480.31650 m | reference with unreachable pairs 0
+  factory_hitech   Proposed claude-sonnet-4.6  runs 30 (no reference 0) | total_path / mTSP median 1.3578 [2.5%, 97.5%] = [1.0014, 1.9762] | median excess 349.58200 m | reference with unreachable pairs 0
+  factory_hitech   Proposed gpt-4.1-mini       runs 30 (no reference 0) | total_path / mTSP median 1.5734 [2.5%, 97.5%] = [1.1711, 2.0213] | median excess 496.26950 m | reference with unreachable pairs 0
+  factory_hitech   Proposed llama-3.3-70b      runs 30 (no reference 0) | total_path / mTSP median 1.6759 [2.5%, 97.5%] = [1.1443, 2.1642] | median excess 505.02800 m | reference with unreachable pairs 0
+  factory_hitech   Proposed gpt-oss-120b       runs 30 (no reference 0) | total_path / mTSP median 1.3868 [2.5%, 97.5%] = [1.1409, 1.9320] | median excess 356.79700 m | reference with unreachable pairs 0
+  farm_nonmuang    B1       (all)              runs 30 (no reference 0) | total_path / mTSP median 1.4082 [2.5%, 97.5%] = [1.0627, 1.9149] | median excess 398.45900 m | reference with unreachable pairs 0
+  farm_nonmuang    Proposed deepseek-chat      runs 30 (no reference 0) | total_path / mTSP median 1.5719 [2.5%, 97.5%] = [1.0577, 2.0960] | median excess 478.33900 m | reference with unreachable pairs 0
+  farm_nonmuang    Proposed deepseek-v4-pro    runs 30 (no reference 0) | total_path / mTSP median 1.6152 [2.5%, 97.5%] = [1.0857, 1.8174] | median excess 538.51150 m | reference with unreachable pairs 0
+  farm_nonmuang    Proposed claude-sonnet-4.6  runs 30 (no reference 0) | total_path / mTSP median 1.4883 [2.5%, 97.5%] = [1.0069, 1.9591] | median excess 460.43650 m | reference with unreachable pairs 0
+  farm_nonmuang    Proposed gpt-4.1-mini       runs 30 (no reference 0) | total_path / mTSP median 1.5025 [2.5%, 97.5%] = [1.0597, 1.8816] | median excess 402.00800 m | reference with unreachable pairs 0
+  farm_nonmuang    Proposed llama-3.3-70b      runs 30 (no reference 0) | total_path / mTSP median 1.6232 [2.5%, 97.5%] = [1.1201, 2.2328] | median excess 552.22100 m | reference with unreachable pairs 0
+  farm_nonmuang    Proposed gpt-oss-120b       runs 30 (no reference 0) | total_path / mTSP median 1.4792 [2.5%, 97.5%] = [1.0585, 1.8785] | median excess 397.86150 m | reference with unreachable pairs 0

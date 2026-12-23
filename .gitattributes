@@ -1,0 +1,2 @@
+# keep files byte-identical so the registered SHA-256 values can be checked
+* -text

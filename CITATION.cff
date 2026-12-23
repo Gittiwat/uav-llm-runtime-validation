@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite it as below."
+title: "Code for: Runtime Validation of Large Language Model Target Allocation for Multi-UAV Missions"
+type: software
+version: 1.0.0
+license: MIT
+authors:
+  - family-names: Thananta
+    given-names: Gittiwat
+    affiliation: "Department of Agricultural Engineering, Khon Kaen University"
+  - family-names: Sukpancharoen
+    given-names: Somboon
+    affiliation: "Department of Agricultural Engineering, Khon Kaen University"

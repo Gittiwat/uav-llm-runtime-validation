@@ -1,0 +1,13 @@
+{
+  "title": "Code and data for: Runtime Validation of Large Language Model Target Allocation for Multi-UAV Missions: Stale States and Path-Length Limits",
+  "upload_type": "dataset",
+  "version": "1.0.0",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "creators": [
+    {"name": "Thananta, Gittiwat", "affiliation": "Department of Agricultural Engineering, Faculty of Engineering, Khon Kaen University, Thailand"},
+    {"name": "Sukpancharoen, Somboon", "affiliation": "Department of Agricultural Engineering, Faculty of Engineering, Khon Kaen University, Thailand"}
+  ],
+  "description": "<p>Code, registered design documents, frozen decision states, simulation logs, language model replies and analysis results for a study of a two-stage safety layer that checks target assignments proposed by large language models in simulated three-drone missions. Experiment 1 uses a random obstacle field and an open-loop replay. Experiment 2 uses two scenes built from OpenStreetMap data and was registered on the Open Science Framework (registration P86m7). No real drone was flown.</p><p>Licenses: data, results and documents CC BY 4.0; own code MIT; files derived from EGO-Swarm GPL-3.0; scene data derived from OpenStreetMap ODbL 1.0, &copy; OpenStreetMap contributors. See NOTICE.md.</p><p>The name and coordinates of the industrial site are withheld.</p>",
+  "keywords": ["unmanned aerial vehicle", "multi-drone task allocation", "large language model", "safety validation", "runtime verification", "OpenStreetMap", "ROS 2"]
+}

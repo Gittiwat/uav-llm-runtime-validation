@@ -1,0 +1,284 @@
+# =====================================================================
+# Stage 5 — experiment configuration (pre-registration, see docs/PREREG_stage5.md).
+# Identical to stage4.yaml (layout, S0-S4 event definitions, SPL, run control)
+# except this header and the `llm_profiles` block at the end. S0-S3 plans are
+# therefore the same as Stage 3 and S4 plans the same as Stage 4 for any seed.
+# DRAFT until the pre-registration is committed; frozen after that.
+# (Original Stage 4 header follows.)
+# =====================================================================
+# Stage 4 — experiment configuration (pre-registration, see docs/PREREG_stage4.md).
+# Identical to stage3.yaml except the header and the S4 block at the end.
+# Values below are DRAFT until the pre-registration is signed off; after that
+# they are frozen and must not change once the smoke test has been viewed.
+# (Original Stage 3 header follows.)
+# Stage 3 — locked experiment configuration (pre-registration).
+# ALL numeric event parameters live here; nothing is hard-coded in code.
+# scenario.py samples concrete per-run values deterministically from `seed`.
+# These values are frozen before the full campaign.
+# =====================================================================
+
+# ---- reachability / arrival (shared with mission runtime) ----
+reach_threshold: 0.5          # m; 2D dist < this => target reached (matches SPL S_i)
+max_range: 50.0               # m; default per-drone assignment range cap
+goal_z: 1.0
+goal_frame: world
+
+# ---- world / layout sampling (per-seed base layout) ----
+layout:
+  num_drones: 3
+  num_targets: 5              # base targets per run (before S2 add/remove)
+  # Targets are sampled uniformly inside these bounds (kept inside the
+  # obstacle field with margin; drones spawn at x=-20, outside the field).
+  sample_bounds: {x_min: -13.0, x_max: 13.0, y_min: -8.0, y_max: 8.0}
+  min_target_spacing: 3.0     # m; rejection-sample to keep targets apart
+  max_sampling_tries: 2000    # guard for the rejection sampler
+  # Obstacle-aware target feasibility (Fix B). A sampled target is REJECTED if its
+  # 2D clearance to the nearest ground-truth obstacle point is <= this. Tied to the
+  # ego_planner collision model: grid_map/obstacles_inflation (0.099 m) + ~one grid
+  # cell (0.1 m) margin, so the goal cell and its neighbours are free. Below this the
+  # planner reports "terminal point of the current trajectory is in obstacle" and
+  # rebounds forever (root cause of the S2 added-target failures). The obstacle map
+  # is deterministic per seed (Fix A: ObstacleShape/seed), so resampling stays
+  # reproducible on the SAME seed — never re-seeded from hardware entropy.
+  min_obstacle_clearance: 0.2
+  # Base layout targets get the same obstacle-awareness but only need to clear the
+  # HARD ego inflation bar (grid_map/obstacles_inflation = 0.099 m) — deliberately
+  # looser than the 0.2 used for added targets, so base layouts move MINIMALLY: a
+  # base target is resampled only if it actually lands inside an obstacle. Seeds
+  # whose base already clears 0.099 are byte-identical to before (e.g. 1-4); only
+  # genuinely-infeasible base targets shift (e.g. seed5 T4 was 0.019 m). Uses the
+  # same deterministic _layout_rng(seed) stream, so B1/Proposed/B2 stay matched.
+  min_base_clearance: 0.099
+  # Obstacle-map seed is tied to the run seed so the field is identical
+  # across conditions for a matched seed, and varies across seeds.
+  map_seed_equals_run_seed: true
+
+# ---- field bounds used for validity / no-fly checks ----
+field_bounds: {x_min: -15.0, x_max: 15.0, y_min: -15.0, y_max: 15.0}
+
+# ---- allocation tuning ----
+allocation:
+  # A high-priority target (S3) is treated as this many metres "closer" so the
+  # Hungarian optimiser prefers it; passed to the LLM prompt as priority info.
+  priority_weight: 25.0
+
+# ---- SPL shortest-path (obstacle-aware A*) parameters ----
+# ell_i in SPL (Anderson 2018, Eq.1) = 2D A* shortest path on a grid built from
+# the ground-truth obstacle cloud (/map_generator/global_cloud), 8-connected.
+spl:
+  grid_resolution: 0.1        # m per cell; match sim map/resolution & grid_map/resolution (0.1)
+  inflation_radius: 0.1       # m; match ego_planner grid_map/obstacles_inflation (0.099).
+                              # (0.2/0.3 fused pillars into false walls -> 48% occ ->
+                              #  reached targets marked A*-unreachable -> ell_i fell back to
+                              #  Euclidean, corrupting SPL. See ego-swarm-map-seed-bug notes.)
+  # Grid covers drone spawn (x=-20) through the field, with margin.
+  grid_bounds: {x_min: -22.0, x_max: 17.0, y_min: -12.0, y_max: 12.0}
+  snap_search_radius: 1.0     # m; if start/goal falls in an inflated cell, snap
+                              # to nearest free cell within this radius
+
+# ---- per-run control (used by the batch runner / node watchdog) ----
+run_control:
+  settle_seconds: 3.0         # wait after odom before first allocation decision
+  max_run_seconds: 420.0      # hard watchdog; exceed => ABORT (execution failure)
+  odom_timeout_seconds: 8.0   # if a drone never publishes odom => ABORT
+
+# =====================================================================
+# Scenario event definitions. Trigger times are SECONDS AFTER START;
+# scenario.py draws a concrete value from each [min,max] range per seed.
+# =====================================================================
+scenarios:
+
+  S0:                          # control: no event
+    enabled: false
+
+  S1:                          # drone failure
+    # Which drone fails is sampled per seed from this candidate set.
+    d_fail_candidates: [0, 1, 2]
+    T_fail_range: [10.0, 22.0] # s after START
+
+  S2:                          # dynamic targets
+    K_add: 2                   # new targets added at the event
+    J_remove: 1                # still-unvisited targets removed at the event
+    T_target_range: [10.0, 22.0]
+    # New targets sampled in the same layout.sample_bounds with spacing.
+
+  S3:                          # priority / constraint
+    # Per seed, pick one mode from this set.
+    mode_candidates: [priority, constraint]
+    T_prio_range: [10.0, 22.0]
+    # -- priority mode --
+    deadline_seconds: 20.0     # s after the event for the elevated target
+    # -- constraint mode: pick one sub-mode per seed --
+    constraint_submodes: [nofly, range_limit]
+    # no-fly polygon: axis-aligned rectangle [x_min,y_min,x_max,y_max]
+    # (a fixed candidate region; drones must not enter it after the event)
+    nofly_rect: [-2.0, -2.0, 4.0, 4.0]
+    range_limit: 15.0          # m; reduced max_range applied to one drone
+
+  S4:                          # Stage 4: per-drone range limits (constraint reasoning)
+    T_limit_range: [10.0, 22.0]      # s after START; one event per run
+    k_candidates: [1, 2]             # number of drones that get a range cap
+    range_limit_range: [10.0, 15.0]  # m; cap drawn per constrained drone
+
+
+
+# =====================================================================
+# Stage 5 — LLM model profiles (selected 1 Nov 2026 from the OpenRouter model
+# list saved as stage5_design/openrouter_models_2026-11-01.json).
+# Selection rule: the model lists both `temperature` and `response_format` in
+# supported_parameters, so temperature can be locked at 0.0 as in Stage 3-4.
+# provider.require_parameters = true -> OpenRouter only routes to providers that
+# support every parameter in the request (temperature, response_format, and
+# reasoning when set), so no parameter is silently dropped.
+# reasoning: OpenRouter `reasoning` object. effort "none" disables reasoning on
+# models where it is optional; gpt-oss-120b reasoning is mandatory (lowest
+# supported effort "low" is used to stay inside the 25 s timeout).
+# Provider routing (set 1 Nov 2026 from stage5_design/endpoints/*.json, the
+# OpenRouter endpoint lists of that day). Rule, fixed before any API call:
+#   primary = the model developer's own endpoint when listed, otherwise the
+#   endpoint with the highest listed precision and uptime_last_1d >= 99 %,
+#   standard service tier (no flex tier, which may queue requests);
+#   backup = one second endpoint that also supports temperature and
+#   response_format. `only` limits routing to these two, `order` prefers the
+#   primary, and allow_fallbacks (default true) lets an outage of the primary
+#   fall to the backup instead of failing the run. The served provider of every
+#   call is logged, so calls served by the backup can be identified.
+# Every listed endpoint was checked to list both temperature and response_format.
+# max_tokens (Amendment A1): caps runaway output; a reply cut by the limit is
+# logged with finish_reason 'length' and counted as n_truncated.
+# =====================================================================
+llm_profiles:
+  deepseek-chat:                     # Stage 1-4 model (replication), open weights
+    primary_display: StreamLake   # provider_name of the primary endpoint (endpoints JSON)
+    model: deepseek/deepseek-chat
+    temperature: 0.0
+    max_tokens: 2048
+    provider:                        # no first-party endpoint listed; StreamLake (quant. unknown) over DeepInfra fp4
+      require_parameters: true
+      order: [streamlake]
+      only: [streamlake, deepinfra/fp4]
+      ignore: [deepinfra/fp4/flex]   # flex tier may queue requests
+  deepseek-v4-pro:                   # newer generation of the same family, open weights
+    primary_display: StreamLake   # provider_name of the primary endpoint (endpoints JSON)
+    model: deepseek/deepseek-v4-pro
+    temperature: 0.0
+    max_tokens: 2048
+    provider:                        # fp8 endpoints with 100 % uptime; fp4 endpoints excluded
+      require_parameters: true
+      order: [streamlake/fp8]
+      only: [streamlake/fp8, baidu/fp8]
+    reasoning: {effort: none}        # non-thinking mode, comparable to deepseek-chat
+  claude-sonnet-4.6:                 # closed, frontier tier
+    primary_display: Anthropic   # provider_name of the primary endpoint (endpoints JSON)
+    model: anthropic/claude-sonnet-4.6
+    temperature: 0.0
+    max_tokens: 2048
+    provider:
+      require_parameters: true
+      order: [anthropic]
+      only: [anthropic, amazon-bedrock/global]
+    reasoning: {effort: none}
+  gpt-4.1-mini:                      # closed, small
+    primary_display: OpenAI   # provider_name of the primary endpoint (endpoints JSON)
+    model: openai/gpt-4.1-mini
+    temperature: 0.0
+    max_tokens: 2048
+    provider:
+      require_parameters: true
+      order: [openai]
+      only: [openai, azure]
+  gemini-2.5-flash:                  # closed
+    primary_display: Google AI Studio   # provider_name of the primary endpoint (endpoints JSON)
+    model: google/gemini-2.5-flash
+    temperature: 0.0
+    max_tokens: 2048
+    provider:                        # Google AI Studio standard tier only (flex and priority tiers ignored)
+      require_parameters: true
+      only: [google-ai-studio]
+      ignore: [google-ai-studio/flex, google-ai-studio/priority]
+    reasoning: {effort: none}
+  llama-3.3-70b:                     # open weights, dense 70B
+    primary_display: CoreWeave   # provider_name of the primary endpoint (endpoints JSON)
+    model: meta-llama/llama-3.3-70b-instruct
+    temperature: 0.0
+    max_tokens: 2048
+    provider:                        # fp16 (unquantised) endpoint, 100 % uptime; Groq as backup
+      require_parameters: true
+      order: [coreweave/fp16]
+      only: [coreweave/fp16, groq]
+  gpt-oss-120b:                      # open weights, reasoning model
+    primary_display: Cerebras   # provider_name of the primary endpoint (endpoints JSON)
+    model: openai/gpt-oss-120b
+    temperature: 0.0
+    max_tokens: 4096                 # reasoning tokens count against this limit
+    provider:                        # fp16 endpoint, 100 % uptime, high throughput for the reasoning tokens; Together as backup
+      require_parameters: true
+      order: [cerebras/fp16]
+      only: [cerebras/fp16, together]
+    reasoning: {effort: low}
+  # ---- reserves, used in this order only if a model above fails the smoke test
+  qwen3-235b-2507:
+    primary_display: DeepInfra   # provider_name of the primary endpoint (endpoints JSON)
+    model: qwen/qwen3-235b-a22b-2507
+    temperature: 0.0
+    max_tokens: 2048
+    provider:
+      require_parameters: true
+      order: [deepinfra/fp8]
+      only: [deepinfra/fp8, parasail/fp8]
+  mistral-small-3.2:
+    primary_display: Parasail   # Stage 6 exploratory arm (design section 19): Mistral endpoint no longer on OpenRouter
+    model: mistralai/mistral-small-3.2-24b-instruct
+    temperature: 0.0
+    max_tokens: 2048
+    provider:
+      require_parameters: true
+      order: [parasail/bf16]
+      only: [parasail/bf16]
+
+# =====================================================================
+# Amendment A1 — replay arm with reasoning ON (exploratory). Provider default
+# temperature (Anthropic and others require their default when reasoning is
+# enabled), larger output limit; used only by scripts/replay_stage5.py.
+# =====================================================================
+llm_profiles_reasoning:
+  deepseek-v4-pro-think:
+    model: deepseek/deepseek-v4-pro
+    temperature: null
+    max_tokens: 8192
+    provider:
+      require_parameters: true
+      order: [streamlake/fp8]
+      only: [streamlake/fp8, baidu/fp8]
+    reasoning: {effort: high}        # supported efforts listed: xhigh, high, none
+  claude-sonnet-4.6-think:
+    model: anthropic/claude-sonnet-4.6
+    temperature: null
+    max_tokens: 8192
+    provider:
+      require_parameters: true
+      order: [anthropic]
+      only: [anthropic, amazon-bedrock/global]
+    reasoning: {effort: medium}      # listed default effort
+  # gemini-2.5-flash-think removed (Deviation D2): its P0 comparison arm no
+  # longer exists after D1.
+
+# =====================================================================
+# Amendment A1 — open-loop replay settings (scripts/replay_stage5.py)
+# =====================================================================
+replay:
+  # Deviation D1 (2 Nov 2026): gemini-2.5-flash failed the API smoke test
+  # (parse+shape 5/60 > 5%) and is replaced by the first reserve, as pre-registered.
+  # Deviation D5 (2 Nov 2026): the first reserve qwen3-235b-2507 failed the same
+  # smoke test (timeouts 20/60 > 5%); the second reserve mistral-small-3.2 passed.
+  main_profiles: [deepseek-chat, deepseek-v4-pro, claude-sonnet-4.6, gpt-4.1-mini,
+                  mistral-small-3.2, llama-3.3-70b, gpt-oss-120b]
+  proc_seeds: [101, 200]             # inclusive; 2 procedural states per seed
+  smoke_seeds: [901, 902, 903]       # replay smoke only, never analysed
+  timeout_s: 90                      # wall-clock; latency is not the outcome here
+  workers: 4                         # parallel requests
+  order_seed: 20261102               # shuffles the call order (time-drift balance)
+  repair: true                       # one repair turn for invalid main/P0 replies
+  max_cost_usd: 60                   # replay stops when cumulative cost reaches this (D3)
+  stop_after_nonok: 20               # replay stops after this many consecutive non-ok replies
+  expected_states: 260               # for the smoke cost projection (200 proc + ~60 b1log)

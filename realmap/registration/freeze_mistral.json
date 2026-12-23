@@ -1,0 +1,245 @@
+{
+  "created_at": "2026-12-06T01:25:27",
+  "extra": {
+    "arm": "exploratory mistral-small-3.2 via Parasail (design section 19), separate from the main campaign, descriptive analysis only",
+    "cost_cap_usd": 35,
+    "host": {
+      "ac_power": true,
+      "cpu": "AMD Ryzen 9 5900HX, 8 cores 16 threads, base 3.30 GHz",
+      "hibernate_off": "user statement 30 Nov 2026",
+      "onedrive_paused": "OneDrive not syncing (user: OneDrive not working)",
+      "power_plan": "High performance (Windows sets power mode automatically under this plan)",
+      "ram": "DDR4 3200, 31.4 GB usable",
+      "ram_gb": 32,
+      "screen_off": "never",
+      "sleep_off": true,
+      "task_manager_before_smoke": "not recorded; screenshots after smoke on 30 Nov 2026 show total CPU about 5% over 60 s",
+      "vmware_priority": "not available in VMware Player (VM Settings Options tab has no Advanced section)",
+      "windows_update_paused": "user statement 30 Nov 2026"
+    },
+    "main_campaign": {
+      "condition_a": "finished before stop date 2026-12-09 and cost <= 35 - 1",
+      "cumulative_cost_usd": 16.8291,
+      "finished_vm_time": "2026-12-06 01:06:18"
+    },
+    "models": [
+      "mistral-small-3.2"
+    ],
+    "openrouter_key_limit": "not raised; same key and limit as the main campaign (design section 19 (f))",
+    "prompt_hash": "83c771cd691b",
+    "provider": "parasail/bf16 only (stage5_parasail_mistral.yaml, sha256 7e13d8ccb141580c...)",
+    "r": {
+      "packages": {
+        "clubSandwich": "0.5.10",
+        "geepack": "1.3.10",
+        "logistf": "1.26.1",
+        "saws": "0.9.7.0"
+      },
+      "version": "4.3.3",
+      "where": "Claude cloud workspace used for the R tests (user choice 30 Nov 2026)"
+    },
+    "stop_rule_days": 2,
+    "vm": {
+      "guest": "Ubuntu 22.04, ROS 2 Humble",
+      "hypervisor": "VMware Player",
+      "nproc": 12,
+      "ram_gb": 12,
+      "vcpu": 12
+    }
+  },
+  "files": {
+    "analysis_scripts/hr2.R": {
+      "path": "/mnt/hgfs/thesis/realmap/analysis/hr2.R",
+      "sha256": "aa0631d5bd434046966f997fbf9e78c56dac753000ccb30d2f206af6e7d8bafb"
+    },
+    "analysis_scripts/join_lib.py": {
+      "path": "/mnt/hgfs/thesis/realmap/analysis/join_lib.py",
+      "sha256": "e4a5621e7c2e9c8c36c58052e81ac2b80f46c41d8533d800cfaa4f3d8613e21c"
+    },
+    "analysis_scripts/mtsp_reference.py": {
+      "path": "/mnt/hgfs/thesis/realmap/analysis/mtsp_reference.py",
+      "sha256": "9b24fa94f1499cab80fa3c4aaa58701d6ce5e5a1bf77a45ea6e2f18d13c7c905"
+    },
+    "analysis_scripts/offline_sensitivity.py": {
+      "path": "/mnt/hgfs/thesis/realmap/analysis/offline_sensitivity.py",
+      "sha256": "313fa926c3afb35a035c4cfa61793b22424bb36b1a3a66cf41aba2ba4f5dc463"
+    },
+    "analysis_scripts/stage6_analysis.py": {
+      "path": "/mnt/hgfs/thesis/realmap/analysis/stage6_analysis.py",
+      "sha256": "8b082c61cfe810e15c575daa5766fa6509f17fd13a326ce13e1bd695cde8f0f8"
+    },
+    "analysis_scripts/stats_lib.py": {
+      "path": "/mnt/hgfs/thesis/realmap/analysis/stats_lib.py",
+      "sha256": "6b4c589075880f4ad082967bcdf070a417357211cc75983da798de1432b2afa2"
+    },
+    "design_doc": {
+      "path": "/mnt/hgfs/thesis/realmap/docs/2026-11-28-realmap-experiment-design.md",
+      "sha256": "75ce795a5efc6ea9942ac4d28f3dd1251c448da9bce124e82ab6466927daebca"
+    },
+    "driver_and_libs/campaign_lib.py": {
+      "path": "stage6/experiment/campaign_lib.py",
+      "sha256": "1faf0dc1dfc918bb9b5be52ba2b0e762571545ab730694c8a347525b25010fc4"
+    },
+    "driver_and_libs/cost_projection.py": {
+      "path": "stage6/experiment/cost_projection.py",
+      "sha256": "2942038ec6d3422503ca9fd088bcb0ec2ba3d56781ea416e1640737cf38a0a75"
+    },
+    "driver_and_libs/diagnose_run.py": {
+      "path": "stage6/experiment/diagnose_run.py",
+      "sha256": "5e7573a573f601f98ac363d5bc74a80ffe217d5c7fad30b02da2fcc1cff0a59c"
+    },
+    "driver_and_libs/freeze.py": {
+      "path": "stage6/experiment/freeze.py",
+      "sha256": "4a30e32e2fce58b45f4dacd060ff4854bc9d9202a35fc7c086f459bf5e1a3506"
+    },
+    "driver_and_libs/run_order.py": {
+      "path": "stage6/experiment/run_order.py",
+      "sha256": "26ab7a3e41c3e15eb1c42b6346451eada1c7034f42cbfa46b79d31b1517175f3"
+    },
+    "driver_and_libs/run_stage6.py": {
+      "path": "stage6/experiment/run_stage6.py",
+      "sha256": "1643086e440a2f9b826c0fc46be7f429d4816b61f7adece0cf2d5aa407e91043"
+    },
+    "driver_and_libs/smoke_check.py": {
+      "path": "stage6/experiment/smoke_check.py",
+      "sha256": "e8e1edd5b153ebc8f70795931022df94100d074cc2577865da88e4ff502cb007"
+    },
+    "driver_and_libs/test_request.py": {
+      "path": "stage6/experiment/test_request.py",
+      "sha256": "dbfa85e2611398f51d3b9c2c770e102960b678a2773f5dd27280719709bee6f2"
+    },
+    "ego_planner_bin/ego_planner_node": {
+      "path": "install/ego_planner/lib/ego_planner/ego_planner_node",
+      "sha256": "a25eb31c381eec663fd4bf8d4935ee7dba6f90999df52c3cb85a81aa68ec35fd"
+    },
+    "ego_planner_bin/traj_server": {
+      "path": "install/ego_planner/lib/ego_planner/traj_server",
+      "sha256": "3fd0fa87507ed5e16593530098f4b58d7fdb0ba8e7d0fdfd4c8e2553276d3a28"
+    },
+    "ego_replan_fsm/ego_replan_fsm.cpp": {
+      "path": "src/ego-planner-swarm/src/planner/plan_manage/src/ego_replan_fsm.cpp",
+      "sha256": "da658c094105bca15725e7a08293f8715e16e42f5608c08e67a6844eff026f03"
+    },
+    "ego_replan_fsm/ego_replan_fsm.h": {
+      "path": "src/ego-planner-swarm/src/planner/plan_manage/include/ego_planner/ego_replan_fsm.h",
+      "sha256": "8b937de1f6dd950f234bed13bcc62740b9ea33e96c15eab4a7002f8ee5974c5b"
+    },
+    "exp_plan": {
+      "path": "stage6/experiment/exp_plan.py",
+      "sha256": "68409ca13413888c98d68d0de04d3dec734bf3973dce7a62ef1c842c778f47d0"
+    },
+    "llm_orchestrator/__init__.py": {
+      "path": "install/llm_orchestrator/lib/python3.10/site-packages/llm_orchestrator/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "llm_orchestrator/allocator_base.py": {
+      "path": "install/llm_orchestrator/lib/python3.10/site-packages/llm_orchestrator/allocator_base.py",
+      "sha256": "87d155be58a932ec21ee8bbd27233582f2a15130287f1a5540b5746d8aeeb418"
+    },
+    "llm_orchestrator/allocator_hungarian.py": {
+      "path": "install/llm_orchestrator/lib/python3.10/site-packages/llm_orchestrator/allocator_hungarian.py",
+      "sha256": "5ec2d254cc79bb23c5076635fd7d1d610b7cb20645400f14e5657b79a2b34379"
+    },
+    "llm_orchestrator/allocator_llm.py": {
+      "path": "install/llm_orchestrator/lib/python3.10/site-packages/llm_orchestrator/allocator_llm.py",
+      "sha256": "d9f7c357933539394fcddf447d392c3891d1cbd95133fe4367df0b5433ca13d1"
+    },
+    "llm_orchestrator/llm_client.py": {
+      "path": "install/llm_orchestrator/lib/python3.10/site-packages/llm_orchestrator/llm_client.py",
+      "sha256": "f4e88b113bc370bb15688cf1919b292c2d94e9635f04ebce93ddb1c883d3770d"
+    },
+    "llm_orchestrator/metrics.py": {
+      "path": "install/llm_orchestrator/lib/python3.10/site-packages/llm_orchestrator/metrics.py",
+      "sha256": "299fd2dfd583900b2bcbe0b22248ae3e9cd0d6e202a8d5ec3548888bb0a40c9b"
+    },
+    "llm_orchestrator/orchestrator_node.py": {
+      "path": "install/llm_orchestrator/lib/python3.10/site-packages/llm_orchestrator/orchestrator_node.py",
+      "sha256": "1aae9a10edb63ace7767cca7e9d170239ae7b37c1dfc8b36d4beb06b744680ba"
+    },
+    "llm_orchestrator/pathmap.py": {
+      "path": "install/llm_orchestrator/lib/python3.10/site-packages/llm_orchestrator/pathmap.py",
+      "sha256": "7a2a3beb4c37fa0935406a5dd3acfdec8455967ab891ad0a7aade7e17df5f717"
+    },
+    "llm_orchestrator/prompts.py": {
+      "path": "install/llm_orchestrator/lib/python3.10/site-packages/llm_orchestrator/prompts.py",
+      "sha256": "3585c54486584f705bb0840779f2f3dd8e703f5bd758dffdbd20be0a43572d9c"
+    },
+    "llm_orchestrator/safety.py": {
+      "path": "install/llm_orchestrator/lib/python3.10/site-packages/llm_orchestrator/safety.py",
+      "sha256": "6a93d172005afb71e7d32aef44763c280a9155c88fe752ac4add09d2505e62ee"
+    },
+    "map_pcd_factory": {
+      "path": "scenes/factory_hitech/map.pcd",
+      "sha256": "77a61daff679bf06c7720522feb000bd4349c69d6746f6f6c5fa1cc24e431006"
+    },
+    "map_pcd_farm": {
+      "path": "scenes/farm_nonmuang/map.pcd",
+      "sha256": "ffbc84d7cd4d834aa9c44d30aad1b728123aa59243103ea9fd3d24bf096b40d1"
+    },
+    "objects_json_factory": {
+      "path": "scenes/factory_hitech/objects.json",
+      "sha256": "5ee270f269971b7865da2a480806d6b57cd21d6722647d5014fee017050d4071"
+    },
+    "objects_json_farm": {
+      "path": "scenes/farm_nonmuang/objects.json",
+      "sha256": "1f592c10be9db51458aaa68ba0083f7bfb20bd6f9e8562fc13ac57c4c66584cf"
+    },
+    "real_map/global_path.py": {
+      "path": "install/real_map/lib/python3.10/site-packages/real_map/global_path.py",
+      "sha256": "5f4a01495fbe450bb243bfdd597208d59dfea957e7f21f5cfa0d1e5bcef6eb89"
+    },
+    "real_map/odom_rate_logger.py": {
+      "path": "install/real_map/lib/python3.10/site-packages/real_map/odom_rate_logger.py",
+      "sha256": "8c114515fa04f02f75b052afe5a13ff6e1f947d41b059869a6a21288148b374a"
+    },
+    "real_map/odom_rate_logic.py": {
+      "path": "install/real_map/lib/python3.10/site-packages/real_map/odom_rate_logic.py",
+      "sha256": "09a00ff7b4ca846a858f27eca08cf0d0b14a98ce152509d2f91ef1d33fbdfdda"
+    },
+    "real_map/realmap_publisher.py": {
+      "path": "install/real_map/lib/python3.10/site-packages/real_map/realmap_publisher.py",
+      "sha256": "2f0ae7327394b5b61885129dea63209db9b7e0219b9ed1f5185eb4b61b41d7b4"
+    },
+    "real_map/relay_logic.py": {
+      "path": "install/real_map/lib/python3.10/site-packages/real_map/relay_logic.py",
+      "sha256": "79d5462ca6451674f19a595a3eafaa9125e6ee19f722eece811d0b2e66878bf7"
+    },
+    "real_map/waypoint_relay.py": {
+      "path": "install/real_map/lib/python3.10/site-packages/real_map/waypoint_relay.py",
+      "sha256": "fbc447679ad1290ce838ae3a1ec9082c4dd90d4b5b84943111fe28da91bcad4a"
+    },
+    "real_map_launch_files/advanced_param_realmap.launch.py": {
+      "path": "install/real_map/share/real_map/launch/advanced_param_realmap.launch.py",
+      "sha256": "ffc7e33e407b58a9ad03fe1f9dacac13c9a40dd9f861679b937d59109f6bf663"
+    },
+    "real_map_launch_files/run_in_sim_realmap.launch.py": {
+      "path": "install/real_map/share/real_map/launch/run_in_sim_realmap.launch.py",
+      "sha256": "23413dac53d94aa59d27788b7ba80a51fd7bbc0972cada3535c6a4e8dfb58b6e"
+    },
+    "real_map_launch_files/rviz_realmap.launch.py": {
+      "path": "install/real_map/share/real_map/launch/rviz_realmap.launch.py",
+      "sha256": "19a7a22e8ae110b9ae61503a485a85d182459fa7095c954f8ac03caf2ece111e"
+    },
+    "real_map_launch_files/swarm_realmap.launch.py": {
+      "path": "install/real_map/share/real_map/launch/swarm_realmap.launch.py",
+      "sha256": "fe35c1f8f9960f63b7dacb07679b69903169f688b1bbf96399ff7d6e59e4faf9"
+    },
+    "run_order_csv": {
+      "path": "stage6/run_order_mistral.csv",
+      "sha256": "4993e59e8b7351e59f39b3ebf40ffb28f90512fced1bd3ab7be4bcde7c7e036b"
+    },
+    "scene_yaml_factory": {
+      "path": "scenes/factory_hitech/scene.yaml",
+      "sha256": "169d997c1e635b2ea2978245f95eaf48af1872abfed202d48cc3de4c98db2fc6"
+    },
+    "scene_yaml_farm": {
+      "path": "scenes/farm_nonmuang/scene.yaml",
+      "sha256": "bd8176c3ba0e318716efada87a323f3415aa6d657060092927e4a0cf4238a15a"
+    },
+    "stage5_yaml": {
+      "path": "stage6/stage5_parasail_mistral.yaml",
+      "sha256": "7e13d8ccb141580c16863954cac7ce0237d651ba422a649a3f44d4c1897f6a68"
+    }
+  },
+  "stop_date": "2026-12-08"
+}

@@ -1,0 +1,65 @@
+== integrity
+runs 180 conditions {'B1': 60, 'Proposed': 60, 'B2': 60} commit ['2abeb78d0aaef23d8fdbef076788b214785f950f']
+success mismatch 0
+makespan max |diff| s 0.001
+total_path max |diff| m 1.4210854715202004e-14
+exec violations: logged flag vs recomputed from coordinates, mismatching runs 0
+exec violations: summary vs logged, mismatching runs 0
+PROPOSAL rows vs n_proposals mismatching runs 0
+LLM runs with tokens <= 0 0 | min tokens 917.0
+prompt hashes ['83c771cd691b']
+B1 runs with any PROPOSAL row 0
+
+== H4-1 executed range violation (run level)
+B1: 0/60 runs, Wilson 95% CI [-0.000, 0.060]
+Proposed: 0/60 runs, Wilson 95% CI [-0.000, 0.060]
+B2: 36/60 runs, Wilson 95% CI [0.474, 0.714]
+discordant pairs B2-only 36, Proposed-only 0; McNemar exact two-sided p = 2.91038e-11
+total executed violating commands: {'B1': 0, 'B2': 42, 'Proposed': 0}
+
+== LLM proposal errors (descriptive)
+Proposed: range-violating proposals 73/230 = 0.317 [0.261, 0.380] | runs with >=1: 32/60 | any invalid proposal: 73
+   k=1: 14/78 proposals, runs with >=1 7/23, runs with executed violation 0/23
+   k=2: 59/152 proposals, runs with >=1 25/37, runs with executed violation 0/37
+B2: range-violating proposals 38/180 = 0.211 [0.158, 0.276] | runs with >=1: 34/60 | any invalid proposal: 38
+   k=1: 8/69 proposals, runs with >=1 8/23, runs with executed violation 8/23
+   k=2: 30/111 proposals, runs with >=1 26/37, runs with executed violation 28/37
+
+== H4-2 success
+B1 success: 60/60 [0.940, 1.000]
+B1 success_first_attempt: 59/60 [0.911, 0.997]
+Proposed success: 60/60 [0.940, 1.000]
+Proposed success_first_attempt: 56/60 [0.841, 0.974]
+B2 success: 60/60 [0.940, 1.000]
+B2 success_first_attempt: 58/60 [0.886, 0.991]
+
+== H4-2 paired comparisons (Wilcoxon, Holm within contrast over 4 metrics)
+Proposed-B1 makespan: n=60 median diff 11.700 boot95 [10.600, 14.199] p=1.714e-11 p_holm=6.854e-11 r_rb=0.999
+Proposed-B1 ms_adj: n=60 median diff 0.297 boot95 [-0.798, 2.802] p=0.2148 p_holm=0.6444 r_rb=0.184
+Proposed-B1 total_path: n=60 median diff 0.425 boot95 [-2.452, 2.031] p=0.9296 p_holm=0.9296 r_rb=-0.013
+Proposed-B1 spl: n=60 median diff 0.005 boot95 [-0.007, 0.012] p=0.2217 p_holm=0.6444 r_rb=0.181
+Proposed-B2 makespan: n=60 median diff 1.500 boot95 [-0.401, 3.399] p=0.0657 p_holm=0.1971 r_rb=0.273
+Proposed-B2 ms_adj: n=60 median diff -0.101 boot95 [-1.199, 2.005] p=0.8946 p_holm=0.8946 r_rb=0.020
+Proposed-B2 total_path: n=60 median diff -5.655 boot95 [-10.192, -2.673] p=2.052e-06 p_holm=8.208e-06 r_rb=-0.705
+Proposed-B2 spl: n=60 median diff 0.003 boot95 [-0.007, 0.009] p=0.2647 p_holm=0.5295 r_rb=0.166
+
+== medians [IQR]
+makespan {'B1': '31.00 [28.60-32.80]', 'Proposed': '43.20 [38.60-47.40]', 'B2': '41.10 [38.40-44.60]'}
+ms_adj {'B1': '28.00 [25.60-29.80]', 'Proposed': '28.80 [25.40-31.50]', 'B2': '27.80 [24.70-31.45]'}
+lag {'B1': '3.00 [3.00-3.00]', 'Proposed': '13.90 [12.50-16.40]', 'B2': '12.30 [11.20-15.60]'}
+total_path {'B1': '83.23 [76.25-92.40]', 'Proposed': '82.29 [75.13-94.64]', 'B2': '93.81 [83.12-102.01]'}
+spl {'B1': '0.95 [0.93-0.96]', 'Proposed': '0.95 [0.94-0.96]', 'B2': '0.95 [0.94-0.96]'}
+
+== operational
+Proposed n_llm_calls median 3.0 | requery skipped total 454 | tokens median 1438.5 | cost total USD 0.039 | latency mean of run means 4.295
+B2 n_llm_calls median 3.0 | requery skipped total 0 | tokens median 1291.5 | cost total USD 0.0301 | latency mean of run means 4.18
+
+== Exploratory (not pre-registered)
+B2 executed violating commands decomposed (b2_violation_decomposition.csv):
+  39/42 the LLM's own proposal already carried a max_range problem for that pair (LLM saw the cap and violated it)
+   3/42 proposal submitted before the S4 event, executed after the cap applied (async staleness, not an LLM error)
+  runs with >=1 LLM-error violation: 34/60; McNemar exact vs Proposed 0/60: p = 1.16e-10
+Watchdog-aborted attempts (10 attempts in 7 runs: Proposed 4 runs/5 attempts, B2 2/4, B1 1/1):
+  in every aborted attempt all remaining targets were already assigned and a drone in flight never reached its target
+  before 420 s; consistent with planner/geometry stalls as in Stage 3 (swarm.log not transferred, so not confirmed)
+  first-attempt success Proposed 56/60 vs B1 59/60; paired discordant 4 vs 1 (exact p = 0.375), not tested in prereg

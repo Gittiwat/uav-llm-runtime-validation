@@ -1,0 +1,355 @@
+Only in llm_orchestrator/config: stage4.yaml
+diff -ru -x docs -x '*.pyc' -x __pycache__ orig/llm_orchestrator/allocator_llm.py llm_orchestrator/llm_orchestrator/allocator_llm.py
+--- orig/llm_orchestrator/allocator_llm.py	2026-10-28 09:07:22.421638738 +0000
++++ llm_orchestrator/llm_orchestrator/allocator_llm.py	2026-10-28 09:07:55.396644334 +0000
+@@ -80,6 +80,11 @@
+         self.tokens_total = 0
+         self.cost_total = 0.0
+         self.last_raw = ''            # raw LLM response of the most recent call
++        # Stage 4: the LLM's own proposal (before any fallback) and the safety
++        # problems found in it, for the most recent call. Logged as PROPOSAL rows.
++        self.last_proposal = None     # list of (drone_id, target_id) or None
++        self.last_problems = []       # list of problem strings
++        self.n_llm_calls = 0          # completed LLM API calls in this run
+         self.last_user_prompt = ''    # most recent user prompt (for provenance)
+         self._last_usage = {}         # per-call usage for last_meta
+ 
+@@ -98,6 +103,8 @@
+         drones: List[Dict],
+         targets: List[Dict],
+     ) -> List[Tuple[int, int]]:
++        self.last_proposal = None
++        self.last_problems = []
+         if not drones or not targets:
+             self.last_meta = self._meta(used_fallback=False, rationale='')
+             return []
+@@ -122,12 +129,14 @@
+ 
+         # Record usage for this call (accumulated across the run) + raw response.
+         self._record_usage(info)
++        self.n_llm_calls += 1
+ 
+         # 3) parse + validate
+         try:
+             assignments = self._parse(data)
+         except Exception as exc:  # noqa: BLE001
+             self.hallucination_caught += 1
++            self.last_problems = [f'bad json shape: {exc}']
+             return self._do_fallback(
+                 drones, targets, f'bad json shape: {exc}',
+                 latency=latency, hallucination=True)
+@@ -138,6 +147,8 @@
+         #    on whether the safety layer is enabled.
+         ok, problems = validate_assignments(
+             assignments, drones, targets, self.max_range)
++        self.last_proposal = list(assignments)
++        self.last_problems = list(problems)
+ 
+         if not self.safety_enabled:
+             # Baseline B2 (LLM-only, no safety): count/log what safety WOULD have
+diff -ru -x docs -x '*.pyc' -x __pycache__ orig/llm_orchestrator/metrics.py llm_orchestrator/llm_orchestrator/metrics.py
+--- orig/llm_orchestrator/metrics.py	2026-10-28 09:07:22.421659026 +0000
++++ llm_orchestrator/llm_orchestrator/metrics.py	2026-10-28 09:08:17.602536037 +0000
+@@ -37,6 +37,12 @@
+     # kept DISTINCT so retried successes are never silently folded into clean ones.
+     'attempt_used', 'n_attempts', 'success_first_attempt', 'success_with_retry',
+     'retry_reasons',
++    # Stage 4 additions (blank/0 for Stage 3 logs that lack these rows/fields).
++    # Units: proposals = completed LLM calls; problems = individual safety findings;
++    # executed violations = ASSIGN rows that sent a drone beyond its range cap.
++    'n_proposals', 'n_proposals_invalid', 'n_proposal_problems',
++    'n_range_problem_proposals', 'executed_range_violations',
++    'nofly_violation_count', 'n_llm_calls', 'n_requery_skipped',
+ ]
+ 
+ 
+@@ -169,6 +175,11 @@
+     tokens_total = term_extra.get('tokens_total', '')
+     cost_total = term_extra.get('cost_total', '')
+ 
++    # ---- Stage 4: proposal-level and executed-violation counts ------
++    s4 = _stage4_counts(rows)
++    s4['n_llm_calls'] = term_extra.get('n_llm_calls', '')
++    s4['n_requery_skipped'] = term_extra.get('n_requery_skipped', '')
++
+     return {
+         'run_id': run_id, 'seed': meta.get('seed', ''),
+         'scenario': meta.get('scenario', ''), 'condition': condition,
+@@ -189,9 +200,46 @@
+         'per_drone_path': json.dumps({k: round(v, 3) for k, v in per_drone.items()}),
+         'time_to_recover_per_target': json.dumps(ttr_per),
+         'ell_fallback_count': ell_fallback, 'terminal_event': terminal_event,
++        **s4,
+     }
+ 
+ 
++def _stage4_counts(rows) -> dict:
++    """OPERATIONAL (this work), Stage 4.
++
++    * n_proposals            = PROPOSAL rows (one per completed LLM call).
++    * n_proposals_invalid    = PROPOSAL rows with >= 1 safety problem.
++    * n_proposal_problems    = total problems over all PROPOSAL rows.
++    * n_range_problem_proposals = PROPOSAL rows with >= 1 'max_range' problem.
++    * executed_range_violations = ASSIGN rows whose extra.range_violation is true,
++      i.e. a drone was actually sent to a target beyond its range cap.
++    * nofly_violation_count  = CONSTRAINT_VIOLATION rows (drone entered no-fly).
++    """
++    n_prop = n_inv = n_prob = n_range = 0
++    exec_viol = 0
++    nofly = 0
++    for r in rows:
++        et = r['event_type']
++        if et == 'PROPOSAL':
++            ex = _extra(r)
++            probs = ex.get('problems') or []
++            n_prop += 1
++            n_prob += len(probs)
++            if probs:
++                n_inv += 1
++            if any('max_range' in str(p) for p in probs):
++                n_range += 1
++        elif et == 'ASSIGN':
++            if _extra(r).get('range_violation') is True:
++                exec_viol += 1
++        elif et == 'CONSTRAINT_VIOLATION':
++            nofly += 1
++    return {'n_proposals': n_prop, 'n_proposals_invalid': n_inv,
++            'n_proposal_problems': n_prob, 'n_range_problem_proposals': n_range,
++            'executed_range_violations': exec_viol,
++            'nofly_violation_count': nofly}
++
++
+ def _cv(vals: List[float]) -> float:
+     """Coefficient of variation sigma/mu (F). NaN if mean ~ 0 or < 2 samples."""
+     if len(vals) < 2:
+diff -ru -x docs -x '*.pyc' -x __pycache__ orig/llm_orchestrator/orchestrator_node.py llm_orchestrator/llm_orchestrator/orchestrator_node.py
+--- orig/llm_orchestrator/orchestrator_node.py	2026-10-28 09:07:22.421701108 +0000
++++ llm_orchestrator/llm_orchestrator/orchestrator_node.py	2026-10-28 09:07:55.399267468 +0000
+@@ -103,6 +103,11 @@
+         self.declare_parameter('git_commit', '')
+         self.declare_parameter('raw_llm_dir', '')      # dir for raw LLM responses
+         self.declare_parameter('obstacle_out', '')     # .npy obstacle snapshot
++        # ---- Stage 4 params (defaults keep Stage 3 behaviour unchanged) --
++        # requery_guard: in async LLM mode, do not re-submit an allocation request
++        # for the same (idle drones, available targets, per-drone ranges) set after
++        # a request on that set produced no assignment. Stage 3 ran without it.
++        self.declare_parameter('requery_guard', False)
+ 
+         self.log_csv_path = self.get_parameter('log_csv').value
+         control_period = float(self.get_parameter('control_period').value)
+@@ -136,6 +141,10 @@
+             if self._async else None)
+         self._pending: Optional[Future] = None
+         self._apply_fallback = HungarianAllocator(max_range=self.max_range)
++        self.requery_guard = bool(self.get_parameter('requery_guard').value)
++        self._pending_sig = None      # snapshot signature of the in-flight request
++        self._empty_sig = None        # signature whose request ended with no pairs
++        self.n_requery_skipped = 0
+ 
+         self.get_logger().info(
+             f"loaded: {self.num_drones} drones, {len(self.targets)} targets, "
+@@ -392,6 +401,8 @@
+             self._event_priority(ev)
+         elif et == 'S3_constraint':
+             self._event_constraint(ev)
++        elif et == 'S4_range_limits':
++            self._event_range_limits(ev)
+         self._log_event('EVENT_INJECT', et, extra=ev)
+         self.get_logger().info(f"EVENT_INJECT {et}: {ev}")
+ 
+@@ -456,6 +467,13 @@
+             if d is not None:
+                 d.max_range = float(ev['range_limit'])
+ 
++    def _event_range_limits(self, ev):
++        """Stage 4: apply a per-drone range cap to each listed drone."""
++        for lim in ev.get('limits', []):
++            d = self.drones.get(int(lim['drone_id']))
++            if d is not None:
++                d.max_range = float(lim['range_limit'])
++
+     def _in_nofly(self, x: float, y: float) -> bool:
+         r = self._nofly_rect
+         return r is not None and r[0] <= x <= r[2] and r[1] <= y <= r[3]
+@@ -535,8 +553,21 @@
+             return
+         idle, avail = self._snapshot()
+         if idle and avail:
++            sig = self._snapshot_sig(idle, avail)
++            if self.requery_guard and sig == self._empty_sig:
++                # Same situation already produced no assignment: do not call the
++                # LLM again until the idle set, target set or a range cap changes.
++                self.n_requery_skipped += 1
++                return
++            self._pending_sig = sig
+             self._pending = self._pool.submit(self.allocator.allocate, idle, avail)
+ 
++    @staticmethod
++    def _snapshot_sig(idle, avail):
++        """Identity of an allocation situation (ids and range caps, not positions)."""
++        return (tuple(sorted((d['id'], d.get('max_range')) for d in idle)),
++                tuple(sorted(t['id'] for t in avail)))
++
+     def _apply_future_result(self, fut: Future):
+         try:
+             proposal = fut.result()
+@@ -545,6 +576,7 @@
+             proposal = []
+         self._alloc_meta = self._meta_from_allocator()
+         self._persist_raw_llm()
++        self._log_proposal()
+ 
+         idle, avail = self._snapshot()
+         if not self.safety_enabled:
+@@ -557,6 +589,7 @@
+                     continue
+                 final.append((drone_id, target_id))
+             self._apply_assignments(final, idle, avail)
++            self._update_empty_sig(final)
+             return
+ 
+         ok, problems = validate_assignments(proposal, idle, avail, self.max_range)
+@@ -573,6 +606,27 @@
+                     f"apply-time: whole proposal invalid -> Hungarian {final}")
+                 self._alloc_meta['used_fallback'] = True
+         self._apply_assignments(final, idle, avail)
++        self._update_empty_sig(final)
++
++    def _update_empty_sig(self, final):
++        """Remember the request signature if it ended with no assignment."""
++        self._empty_sig = self._pending_sig if not final else None
++
++    def _log_proposal(self):
++        """Stage 4: one PROPOSAL row per completed LLM call (both LLM conditions),
++        holding the LLM's own pairs before any fallback and the safety problems
++        found in them. Written only when the stage3 logger is active."""
++        if not self.stage3:
++            return
++        a = self.allocator
++        if not isinstance(a, LLMAllocator):
++            return
++        prop = a.last_proposal
++        self._log_event('PROPOSAL', '', extra={
++            'pairs': [list(p) for p in prop] if prop is not None else None,
++            'problems': list(a.last_problems),
++            'n_problems': len(a.last_problems),
++            'used_fallback': bool(self._alloc_meta.get('used_fallback'))})
+ 
+     def _apply_assignments(self, pairs, idle, avail):
+         """Log the DECISION (opt_gap inputs, fallback) then assign each pair."""
+@@ -600,10 +654,15 @@
+         d.target_id = target_id
+         t.assigned = True
+         self._publish_goal(d, t.x, t.y)
++        dist = math.hypot(d.assign_x - t.x, d.assign_y - t.y)
++        cap = d.max_range if d.max_range is not None else self.max_range
+         self._log_event('ASSIGN', f'd{drone_id}->t{target_id}',
+                         episode_id=d.episode_id, drone_id=drone_id,
+                         target_id=target_id, assign_x=d.assign_x,
+-                        assign_y=d.assign_y, target_x=t.x, target_y=t.y)
++                        assign_y=d.assign_y, target_x=t.x, target_y=t.y,
++                        extra={'dist': round(dist, 3),
++                               'cap': cap,
++                               'range_violation': bool(cap is not None and dist > cap)})
+         self.get_logger().info(
+             f"assign d{drone_id} -> t{target_id} ({t.x:.1f},{t.y:.1f})")
+ 
+@@ -673,7 +732,9 @@
+              'targets_required': sum(1 for t in self.targets if not t.removed)}
+         a = self.allocator
+         if isinstance(a, LLMAllocator):
+-            c.update(hallucination_caught=a.hallucination_caught,
++            c.update(n_llm_calls=a.n_llm_calls,
++                     n_requery_skipped=self.n_requery_skipped,
++                     hallucination_caught=a.hallucination_caught,
+                      empty_proposal_fallback=a.empty_proposal_fallback,
+                      safety_would_reject=a.safety_would_reject,
+                      tokens_total=a.tokens_total,
+diff -ru -x docs -x '*.pyc' -x __pycache__ orig/llm_orchestrator/scenario.py llm_orchestrator/llm_orchestrator/scenario.py
+--- orig/llm_orchestrator/scenario.py	2026-10-28 09:07:22.421731124 +0000
++++ llm_orchestrator/llm_orchestrator/scenario.py	2026-10-28 09:07:55.396144936 +0000
+@@ -28,7 +28,7 @@
+ import numpy as np
+ import yaml
+ 
+-SCENARIO_CODES = {'S0': 0, 'S1': 1, 'S2': 2, 'S3': 3}
++SCENARIO_CODES = {'S0': 0, 'S1': 1, 'S2': 2, 'S3': 3, 'S4': 4}
+ 
+ 
+ def _min_clearance(cfg: dict) -> float:
+@@ -207,6 +207,22 @@
+                     'range_limit': float(sc['range_limit']),
+                 })
+ 
++    elif scenario == 'S4':
++        # Stage 4: per-drone range limits on k drones at one event time.
++        # Separate event RNG stream (code 4), so S0-S3 plans are unchanged.
++        t_lim = _uniform(rng, sc['T_limit_range'])
++        k = int(rng.choice(list(sc['k_candidates'])))
++        n_dr = int(cfg['layout']['num_drones'])
++        if not 1 <= k < n_dr:
++            raise ValueError(f"S4 k={k} must satisfy 1 <= k < num_drones={n_dr}")
++        drones = sorted(rng.sample(range(n_dr), k))
++        limits = [{'drone_id': int(d),
++                   'range_limit': _uniform(rng, sc['range_limit_range'])}
++                  for d in drones]
++        events.append({
++            'type': 'S4_range_limits', 't': t_lim, 'k': k, 'limits': limits,
++        })
++
+     events.sort(key=lambda e: e['t'])
+     return events
+ 
+diff -ru -x docs -x '*.pyc' -x __pycache__ orig/scripts/run_campaign.py llm_orchestrator/scripts/run_campaign.py
+--- orig/scripts/run_campaign.py	2026-10-28 09:07:22.421848386 +0000
++++ llm_orchestrator/scripts/run_campaign.py	2026-10-28 09:07:55.399672208 +0000
+@@ -184,7 +184,8 @@
+ 
+ 
+ def run_once(condition, scenario, seed, cfg, cfgpath, runs_dir, commit,
+-             api_key, settle_launch, try_idx, obstacle_xy=None):
++             api_key, settle_launch, try_idx, obstacle_xy=None,
++             requery_guard=False):
+     plan = SC.build_run_plan(seed, scenario, condition, cfg,
+                              obstacle_xy=obstacle_xy)
+     tag = f"{condition}_{scenario}_seed{seed}"
+@@ -221,7 +222,8 @@
+         f"-p stage3_plan:={plan_path} -p log_csv:={ev} "
+         f"-p obstacle_out:={obs} -p raw_llm_dir:={raw} "
+         f"-p git_commit:={commit} -p priority_weight:={pw} "
+-        f"-p llm_timeout:=25.0")
++        f"-p llm_timeout:=25.0 "
++        f"-p requery_guard:={'true' if requery_guard else 'false'}")
+     orch = bash_popen(orch_cmd, orch_log, env=env)
+ 
+     # 3) wait for orchestrator to self-terminate (COMPLETE/ABORT) or timeout
+@@ -306,6 +308,9 @@
+     ap.add_argument('--run-summary', default=None)
+     ap.add_argument('--max-retries', type=int, default=2)
+     ap.add_argument('--settle-launch', type=float, default=10.0)
++    ap.add_argument('--requery-guard', action='store_true',
++                    help='Stage 4: skip LLM re-requests on an unchanged situation '
++                         'that already produced no assignment')
+     ap.add_argument('--smoke', action='store_true',
+                     help='2-seed smoke across all conditions/scenarios')
+     args = ap.parse_args()
+@@ -336,7 +341,8 @@
+ 
+     total = len(conditions) * len(scenarios) * len(seeds)
+     log(f"campaign: {total} runs | conditions={conditions} scenarios={scenarios} "
+-        f"seeds={seeds} | commit={commit[:8]} | key={'yes' if api_key else 'NO'}")
++        f"seeds={seeds} | commit={commit[:8]} | key={'yes' if api_key else 'NO'} "
++        f"| requery_guard={args.requery_guard} | config={args.config}")
+     teardown_sim()
+ 
+     done = 0
+@@ -356,7 +362,8 @@
+                     res = run_once(condition, scenario, seed, cfg, args.config,
+                                    runs_dir, commit, api_key,
+                                    args.settle_launch, attempt,
+-                                   obstacle_xy=obstacle_xy)
++                                   obstacle_xy=obstacle_xy,
++                                   requery_guard=args.requery_guard)
+                     row = compute_metrics(res, args.config)
+                     ok, reason = classify_outcome(res, row)
+                     rec = {

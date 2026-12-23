@@ -1,0 +1,25 @@
+{
+ "n_seeds": 60,
+ "n_both_completed": 55,
+ "delta_total_path_m": 2.8570000000000135,
+ "delta_total_path_est_m": 3.186000000000007,
+ "b1_median_total_path_m": 80.60249999999999,
+ "abs_diff_total_path_quantiles_m": {
+  "25": 1.4719999999999942,
+  "50": 2.8570000000000135,
+  "75": 3.622499999999995,
+  "95": 6.312799999999991
+ },
+ "delta_makespan_s": 4.204000000000001,
+ "b1_median_makespan_s": 34.8035,
+ "delta_makespan_pct_of_b1_median": 12.07924490352982,
+ "b1_repeat_success_discordance": 0.08333333333333333,
+ "wilson_upper_0_of_n": 0.06017393047793289,
+ "delta_success": 0.08333333333333333,
+ "abs_diff_quantiles_s": {
+  "25": 1.8015000000000008,
+  "50": 4.204000000000001,
+  "75": 6.201500000000003,
+  "95": 12.781399999999993
+ }
+}

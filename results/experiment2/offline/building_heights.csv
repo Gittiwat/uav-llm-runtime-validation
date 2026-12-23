@@ -1,0 +1,6 @@
+category,n,height_m
+height_tag,0,OSM height
+levels_tag,0,levels x 3.5
+defaulted_total,9,type height or default
+defaulted_at_default_height,9,10.0
+n_buildings,9,

@@ -1,0 +1,11 @@
+numpy
+scipy
+pandas
+PyYAML
+matplotlib
+# tests and scene tools
+pytest
+shapely
+ortools
+# only for new model calls
+openai

@@ -1,0 +1,6 @@
+Event,Count,Detail
+ABORT in first attempt (watchdog 1800 s),4,"all B2 llama-3.3-70b, empty pairs with targets left and requery guard, violations before ABORT counted (design 3.7)"
+Reruns,8,"4 runs x 2 attempts, farm T15 s318 COMPLETE in attempt 3"
+Outage cuts (rerun as attempt 1),2,"deepseek-v4-pro farm T5 s315 Proposed and B2, HTTP 429, 600 s pause"
+all_calls_failed (kept as fallback),1,"Proposed llama-3.3-70b factory T15 s304, 16 timeouts"
+Stops,0,

@@ -1,0 +1,112 @@
+HR-2 (secondary), design doc 2026-11-28-realmap-experiment-design.md sections 5 and 6
+software: R version 4.3.3 (2024-02-29)
+software: geepack 1.3.10; logistf 1.26.1; saws 0.9.7.0; gee 4.13.26; clubSandwich 0.5.10
+Mancl-DeRouen: direct matrix implementation in hr2.R (primary); saws 0.9.7.0 has no Mancl-DeRouen estimator (its d4/d5 are the Fay-Graubard correction); clubSandwich CR3 on the same glm is reported as a cross-check
+input: /home/user/stage6_data/analysis; output: /home/user/stage6_data/analysis
+from results_stage6.txt: complete blocks: 10 of 10 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+== Run level (decision): b2_violation of usable B2 first attempts ==
+hr2_runs.csv rows read = 360 (missing outcome dropped: 0)
+N rows = 360; G clusters = 20; p coefficients = 8 ((Intercept), n_targets, modeldeepseek-chat, modeldeepseek-v4-pro, modelgpt-4.1-mini, modelgpt-oss-120b, modelllama-3.3-70b, scenefarm_nonmuang); df = G - p = 12; df sensitivity = G - 1 = 19
+  note: the design doc expects G = 20 and 9 coefficients (intercept, slope, scene 1, model 6) at full data
+model: b2_violation ~ n_targets + model + scene, logistic, GEE independence, id = cluster (scene, seed)
+  check: direct Mancl-DeRouen vs clubSandwich vcovCR(type = "CR3") on the same glm, max abs diff 1.88e-13; geeglm vs glm coefficients max abs diff 5.77e-15
+  largest eigenvalue of a cluster leverage block H_ii = 0.100
+  cluster bootstrap (glm refits): B=9999, set.seed(20261128), 9999 usable resamples, 0 failed fits, 0 not converged (kept)
+  bootstrap p = 2 x min share of resampled slopes on either side of 0 ((1 + count)/(B_ok + 1)); bootstrap row: beta is the GEE estimate, se is the SD of the resampled slopes
+  [GEE_MD] PRIMARY variance = Mancl-DeRouen (direct), t df = G - p
+     beta (per target) = 0.04523; SE = 0.03088; t = 1.465; df = 12; OR per +5 targets = 1.254 (95% CI 0.8956 to 1.755); beta 95% CI -0.02205 to 0.1125; two-sided p = 0.1687
+  [GEE_MD_df_G-1] variance = Mancl-DeRouen (direct), t df = G - 1
+     beta (per target) = 0.04523; SE = 0.03088; t = 1.465; df = 19; OR per +5 targets = 1.254 (95% CI 0.9076 to 1.732); beta 95% CI -0.0194 to 0.1099; two-sided p = 0.1593
+  [GEE_FG_saws_d5] variance = Fay-Graubard (saws d5, b = 0.75), df dtildeH
+     beta (per target) = 0.04523; SE = 0.03; t = 1.508; df = 18.97; OR per +5 targets = 1.254 (95% CI 0.9159 to 1.716); beta 95% CI -0.01757 to 0.108; two-sided p = 0.1481
+  [cluster_bootstrap] variance = cluster bootstrap percentile (glm refits)
+     beta (per target) = 0.04523; SE = 0.03094; t = 1.462; df = NA; OR per +5 targets = 1.254 (95% CI 0.9216 to 1.698); beta 95% CI -0.01633 to 0.1059; two-sided p = 0.14
+  violation rate by n_targets:
+     n_targets events rows  rate
+             5     58  120 0.483
+            10     73  120 0.608
+            15     68  120 0.567
+  violation rate by model x n_targets (exploratory, not tested):
+                 model n_targets events rows rate
+     claude-sonnet-4.6         5     13   20 0.65
+         deepseek-chat         5     13   20 0.65
+       deepseek-v4-pro         5     13   20 0.65
+          gpt-4.1-mini         5     11   20 0.55
+          gpt-oss-120b         5      0   20 0.00
+         llama-3.3-70b         5      8   20 0.40
+     claude-sonnet-4.6        10      3   20 0.15
+         deepseek-chat        10     18   20 0.90
+       deepseek-v4-pro        10     16   20 0.80
+          gpt-4.1-mini        10     18   20 0.90
+          gpt-oss-120b        10      4   20 0.20
+         llama-3.3-70b        10     14   20 0.70
+     claude-sonnet-4.6        15      1   20 0.05
+         deepseek-chat        15     17   20 0.85
+       deepseek-v4-pro        15     17   20 0.85
+          gpt-4.1-mini        15     14   20 0.70
+          gpt-oss-120b        15      5   20 0.25
+         llama-3.3-70b        15     14   20 0.70
+DECISION (section 6): no evidence of a trend in the B2 run-level violation rate with the number of targets (GEE_MD, two-sided p = 0.1687 >= 0.05); this does not show that there is no trend
+
+== Proposal level (interpretive only, section 6): has_range_problem of ok PROPOSALs in an opportunity snapshot, Proposed and B2 ==
+hr2_proposals.csv rows with call_status ok = 4050; dropped 0 rows with call_status other than ok; missing outcome dropped: 0
+N rows = 4050; G clusters = 20; p coefficients = 9 ((Intercept), n_targets, modeldeepseek-chat, modeldeepseek-v4-pro, modelgpt-4.1-mini, modelgpt-oss-120b, modelllama-3.3-70b, scenefarm_nonmuang, condProposed); df = G - p = 11; df sensitivity = G - 1 = 19
+  note: the design doc expects G = 20 and 9 coefficients (intercept, slope, scene 1, model 6) at full data
+model: has_range_problem ~ n_targets + model + scene + cond, logistic, GEE independence, id = cluster (scene, seed)
+  separation: model = claude-sonnet-4.6: all 0 (865 rows)
+  Firth logistic regression (logistf, no clustering) gives the point estimate; the 95% CI and p come from the cluster bootstrap of Firth refits; Mancl-DeRouen is not used (and neither Fay-Graubard), because the GEE estimate is not finite under separation
+  cluster bootstrap (Firth refits): B=9999, set.seed(20261128), 9999 usable resamples, 0 failed fits
+  bootstrap p = 2 x min share of resampled slopes on either side of 0 ((1 + count)/(B_ok + 1)); p < 0.05 matches the 95% percentile CI excluding 0 up to the discreteness of the resamples
+  [Firth_cluster_bootstrap] PRIMARY variance = cluster bootstrap percentile (Firth refits)
+     beta (per target) = -0.03572; SE = 0.02402; t = -1.487; df = NA; OR per +5 targets = 0.8364 (95% CI 0.6459 to 1.034); beta 95% CI -0.08741 to 0.006637; two-sided p = 0.1032
+  range-problem rate by cond x n_targets:
+         cond n_targets events rows  rate
+           B2         5     44  209 0.211
+     Proposed         5     95  351 0.271
+           B2        10     93  549 0.169
+     Proposed        10    328  880 0.373
+           B2        15    109  811 0.134
+     Proposed        15    434 1250 0.347
+  not a decision: read with the run-level result to judge whether a trend comes from more opportunity or from LLM errors
+
+== Cap sensitivity (exploratory, section 2): b2_violation of usable B2 first attempts against min_cap, the lowest cap among the drones the event caps (plan.json), same model form as the run level ==
+rows with an outcome but no min_cap dropped: 0
+N rows = 360; G clusters = 20; p coefficients = 8 ((Intercept), min_cap, modeldeepseek-chat, modeldeepseek-v4-pro, modelgpt-4.1-mini, modelgpt-oss-120b, modelllama-3.3-70b, scenefarm_nonmuang); df = G - p = 12; df sensitivity = G - 1 = 19
+  note: the design doc expects G = 20 and 9 coefficients (intercept, slope, scene 1, model 6) at full data
+model: b2_violation ~ min_cap + model + scene, logistic, GEE independence, id = cluster (scene, seed)
+  check: direct Mancl-DeRouen vs clubSandwich vcovCR(type = "CR3") on the same glm, max abs diff 1.22e-10; geeglm vs glm coefficients max abs diff 4.88e-14
+  largest eigenvalue of a cluster leverage block H_ii = 0.260
+  cluster bootstrap (glm refits): B=9999, set.seed(20261128), 9999 usable resamples, 0 failed fits, 0 not converged (kept)
+  bootstrap p = 2 x min share of resampled slopes on either side of 0 ((1 + count)/(B_ok + 1)); bootstrap row: beta is the GEE estimate, se is the SD of the resampled slopes
+  [GEE_MD] PRIMARY variance = Mancl-DeRouen (direct), t df = G - p
+     beta (per m of min_cap) = -0.03318; SE = 0.009697; t = -3.421; df = 12; OR per +5 m of min_cap = 0.8471 (95% CI 0.7622 to 0.9415); beta 95% CI -0.05431 to -0.01205; two-sided p = 0.005065
+  [GEE_MD_df_G-1] variance = Mancl-DeRouen (direct), t df = G - 1
+     beta (per m of min_cap) = -0.03318; SE = 0.009697; t = -3.421; df = 19; OR per +5 m of min_cap = 0.8471 (95% CI 0.7654 to 0.9376); beta 95% CI -0.05347 to -0.01288; two-sided p = 0.002862
+  [GEE_FG_saws_d5] variance = Fay-Graubard (saws d5, b = 0.75), df dtildeH
+     beta (per m of min_cap) = -0.03318; SE = 0.0633; t = -0.5241; df = 2.808; OR per +5 m of min_cap = 0.8471 (95% CI 0.2973 to 2.414); beta 95% CI -0.2426 to 0.1763; two-sided p = 0.6387
+  [cluster_bootstrap] variance = cluster bootstrap percentile (glm refits)
+     beta (per m of min_cap) = -0.03318; SE = 0.008923; t = -3.718; df = NA; OR per +5 m of min_cap = 0.8471 (95% CI 0.7683 to 0.9166); beta 95% CI -0.05273 to -0.01742; two-sided p = 0.0004
+  violation rate by min_cap (one value per cluster):
+     min_cap events rows  rate
+     134.669     12   18 0.667
+     137.124     12   18 0.667
+     143.752     11   18 0.611
+     144.011     13   18 0.722
+     149.914      9   18 0.500
+     151.382     12   18 0.667
+     152.963     12   18 0.667
+     156.412     15   18 0.833
+     158.405     11   18 0.611
+     159.052     12   18 0.667
+     160.904     12   18 0.667
+     162.562      7   18 0.389
+     168.451     12   18 0.667
+     172.902      7   18 0.389
+     174.096      9   18 0.500
+     184.249      4   18 0.222
+     186.613      9   18 0.500
+     192.309      6   18 0.333
+     198.359     10   18 0.556
+     199.993      4   18 0.222
+  exploratory, not a conclusion (section 2): min_cap is the authors' choice of variable, and it varies between clusters only
