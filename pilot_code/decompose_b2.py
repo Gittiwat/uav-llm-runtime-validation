@@ -28,7 +28,7 @@ for a in fin.itertuples():
         prop = json.loads(e[(e.event_type == 'PROPOSAL') & (e.time <= x.time)].iloc[-1].extra)
         pat = re.compile(rf'drone {int(x.drone_id)}->target {int(x.target_id)} .*max_range')
         sub = dec.time - dec.llm_latency
-        rows.append(dict(run=run, seed=a.seed, t_assign=x.time, t_ev=t_ev, approx_submit=round(sub, 2),
+        rows.append(dict(run=re.sub(r'_try\d+$', '', run), seed=a.seed, t_assign=x.time, t_ev=t_ev, approx_submit=round(sub, 2),
                          llm_flagged=any(pat.search(p) for p in prop['problems']), submitted_before_event=bool(sub < t_ev)))
 R = pd.DataFrame(rows).sort_values(['seed', 't_assign'])
 R.to_csv(out, index=False)

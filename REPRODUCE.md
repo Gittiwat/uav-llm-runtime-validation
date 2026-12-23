@@ -14,6 +14,11 @@ real time. In Level 3 the replies also change, because hosted models change. The
 
 ## 1. Analysis
 
+`python reproduce.py` runs the Python commands of Stages 3 to 6 below and compares the results with `results/`. With `--slow`
+it also runs the reference tours and the sensitivity analyses (Linux or macOS). The rest of this section gives the single commands.
+
+On a new Ubuntu system, first run `sudo apt install git python3-pip python3-venv unzip` (and `r-base` for the R test).
+
 ```bash
 git clone https://github.com/Gittiwat/uav-llm-runtime-validation.git && cd uav-llm-runtime-validation
 python3 -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
@@ -141,7 +146,7 @@ The published values were repeated except for the following.
   and later add decimal numbers more exactly.
 - The intervals named `cluster bootstrap by run` in the text report of Experiment 1 depend on the order in which the
   operating system lists the run folders.
-- `b2_violation_decomposition.csv` of the pilot study has the same rows in another order, and `s4_results.txt` there ends with
+- `partA_runs.csv` and `b2_violation_decomposition.csv` can have the same rows in another order. In the pilot study, `s4_results.txt` ends with
   an exploratory block that was written by hand; `decompose_b2.py` gives its violation counts.
 - The text reports name the local folders and software versions.
 - The scene file of the factory differs in the lines about the withheld site, not in the values used.

@@ -42,6 +42,7 @@ the fallback, `B2` is the LLM without the layer.
 
 | Path | Contents |
 |---|---|
+| `reproduce.py` | Repeats the analysis and compares it with `results/` |
 | `REPRODUCE.md` | Commands, software versions, run times and expected differences |
 | `stage1_2_code/`, `stage3_code/`, `pilot_code/` | The versions of the ROS 2 package used in Stages 1 to 4, with their analysis scripts |
 | `stage5_code/llm_orchestrator/` | ROS 2 package: orchestrator, allocators, safety layer, prompts P0 to P5 (`llm_orchestrator/prompts.py`), campaign and replay scripts, analysis, tests |
@@ -61,22 +62,21 @@ the fallback, `B2` is the LLM without the layer.
 
 ## Quick check
 
-These commands repeat the main tables of both experiments from the archived runs in about two minutes. No simulator
-and no API key are needed. On Windows use Git Bash and a short folder path, because some file names are long.
+One command repeats the analysis of Stages 3 to 6 from the archived runs and compares it with the published results.
+It takes one to three minutes and needs no simulator and no API key. Python 3.10 to 3.13 is needed.
 
 ```bash
-pip install -r requirements.txt
-mkdir -p data && for f in data_archives/*.zip; do unzip -q -o "$f" -d data; done
-P=stage5_code/llm_orchestrator
-python $P/analysis/analyze_stage5.py --config $P/config/stage5.yaml --runs data/experiment1_runs/runs_s5 \
-    --stage4-b1 data/pilot_runs/runs_s4_full --out out/exp1 --skip-replay
-python realmap/analysis/stage6_analysis.py --runs data/experiment2_runs/stage6_runs \
-    --run-order realmap/registration/run_order.csv --config $P/config/stage5.yaml --stage5-pkg $P \
-    --mtsp results/experiment2/mtsp/mtsp_reference.csv --out out/exp2
+git clone https://github.com/Gittiwat/uav-llm-runtime-validation.git
+cd uav-llm-runtime-validation
+python -m pip install -r requirements.txt
+python reproduce.py
 ```
 
-Compare (`diff --strip-trailing-cr`) `out/exp1` with `results/experiment1/` and `out/exp2` with `results/experiment2/analysis/`. `REPRODUCE.md` covers
-the other stages, the R test, the figures, the simulation and the small differences that can appear.
+The last line should be `RESULT: everything matches the published results`. On Ubuntu write `python3` instead of `python`; if `pip` refuses
+to install, use a virtual environment as shown in `REPRODUCE.md`. On Windows
+put the folder in a short path such as `C:\uav`, because some file names are long.
+
+`REPRODUCE.md` gives the single commands, the R test, the figures, the simulation and the small differences that can appear.
 
 New simulations need Ubuntu 22.04, ROS 2 Humble and EGO-Swarm with the patches in `third_party/ego_swarm/patches/`. New model
 calls need an OpenRouter key; none is included. Hosted models change, so new calls may not repeat the published replies.
