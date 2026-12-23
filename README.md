@@ -1,6 +1,6 @@
 # Runtime validation of LLM target allocation for multi-UAV missions
 
-Code, registered designs and analysis results for the study
+Code, registered designs, run data and analysis results for the study
 
 > G. Thananta and S. Sukpancharoen, "Runtime Validation of Large Language Model Target Allocation for
 > Multi-UAV Missions: Stale States and Path-Length Limits" (manuscript under review).
@@ -87,7 +87,7 @@ steps (in Thai). Hosted models change, so new calls may not repeat the published
 ## What is withheld or changed
 
 - The name and coordinates of the industrial site are withheld. Its scene is given in local coordinates.
-  Therefore `scenes/factory_hitech/scene.yaml` does not match its registered checksum; the values that the
+  Therefore `realmap/scenes/factory_hitech/scene.yaml` does not match its registered checksum; the values that the
   simulation uses are unchanged.
 - The two compiled EGO-Swarm programs listed in `freeze.json` are not distributed.
   The other 45 registered files match their registered checksums.
@@ -98,7 +98,7 @@ steps (in Thai). Hosted models change, so new calls may not repeat the published
 
 ## Cite
 
-Please cite the paper and the archived release: **[add the Zenodo DOI here]**.
+Please cite the paper and the release of this repository archived on Zenodo. See also `CITATION.cff`.
 
 ## License
 
