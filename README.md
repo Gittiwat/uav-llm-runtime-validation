@@ -97,7 +97,8 @@ calls need an OpenRouter key; none is included. Hosted models change, so new cal
 
 ## Cite
 
-Please cite the paper and the release of this repository archived on Zenodo. See also `CITATION.cff`.
+Please cite the paper and this repository (see `CITATION.cff`). The design of Experiment 2 was registered on the Open Science
+Framework before data collection: https://osf.io/p86m7. A permanent archive with a DOI will be added with the final version of the paper.
 
 ## License
 
