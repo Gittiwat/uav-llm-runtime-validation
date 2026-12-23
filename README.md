@@ -23,7 +23,7 @@ The raw run logs and model replies are in `data_archives/`, described in `data_a
 | H2-1, H2-2, H2-3, H2-4 | HR-1, HR-2, HR-3, HR-4 |
 | Closed-loop campaign / open-loop replay of Experiment 1 | Part A / Part B |
 
-Conditions: `B1` is the Hungarian method with the safety layer, `Proposed` is the LLM with the safety layer and
+Conditions: `B1` is the Hungarian method alone, `Proposed` is the LLM with the safety layer and
 the fallback, `B2` is the LLM without the layer.
 
 ## Contents
