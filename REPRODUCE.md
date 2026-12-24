@@ -17,6 +17,8 @@ real time. In Level 3 the replies also change, because hosted models change. The
 `python reproduce.py` runs the Python commands of Stages 3 to 6 below and compares the results with `results/`. With `--slow`
 it also runs the reference tours and the sensitivity analyses (Linux or macOS). The rest of this section gives the single commands.
 
+`python tools/simulator_checks.py` repeats the verification of the simulation on the logs (output in `results/verification/`).
+
 On a new Ubuntu system, first run `sudo apt install git python3-pip python3-venv unzip` (and `r-base` for the R test).
 
 ```bash

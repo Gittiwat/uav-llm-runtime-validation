@@ -1,0 +1,39 @@
+experiment1 {'attempts': 2328, 'commands': 12365, 'flag_differs': 0, 'reached': 11696, 'too_fast': 0, 'b1_decisions': 501}
+  speed {'n': 47493, 'min': 0.0, 'median': 0.7922, 'p99': 1.4794, 'max': 2.0373}
+  event_delay {'n': 2001, 'min': 0.001, 'median': 0.096, 'p99': 0.198, 'max': 0.2}
+  distance_diff {'n': 12365, 'min': 0.0, 'median': 0.0003, 'p99': 0.0005, 'max': 0.0005}
+  reach_dist {'n': 11696, 'min': 0.048, 'median': 0.44, 'p99': 0.499, 'max': 0.5}
+  path_minus_straight {'n': 11696, 'min': 0.0029, 'median': 0.9019, 'p99': 5.555, 'max': 42.7733}
+  b1_cost_minus_optimum {'n': 501, 'min': 0.0, 'median': 0.0, 'p99': 0.0, 'max': 0.0}
+  flown_vs_relay None
+  odom_speed None
+  speed>2.0 1 count diff examples []
+experiment2 {'attempts': 808, 'commands': 8056, 'flag_differs': 0, 'reached': 8046, 'too_fast': 0, 'b1_decisions': 624, 'odom_pairs': 257568}
+  speed {'n': 38178, 'min': 0.0, 'median': 1.2479, 'p99': 1.3692, 'max': 1.7327}
+  event_delay {'n': 808, 'min': 0.001, 'median': 0.118, 'p99': 0.197, 'max': 0.199}
+  distance_diff {'n': 8056, 'min': 0.0, 'median': 0.0003, 'p99': 0.0005, 'max': 0.0005}
+  reach_dist {'n': 8046, 'min': 0.226, 'median': 0.432, 'p99': 0.498, 'max': 0.5}
+  path_minus_straight {'n': 8046, 'min': 0.0005, 'median': 0.2594, 'p99': 127.9128, 'max': 172.7489}
+  b1_cost_minus_optimum {'n': 624, 'min': 0.0, 'median': 0.0, 'p99': 0.0, 'max': 0.0}
+  flown_vs_relay {'n': 8027, 'min': -0.0073, 'median': 0.0001, 'p99': 0.0151, 'max': 0.0726}
+  odom_speed {'n': 257568, 'min': 0.0, 'median': 1.3139, 'p99': 1.374, 'max': 1.7854}
+  |excess|<=2%: 0.995265977326523 over 5%: 5 below -2% 0
+  speed>2.0 0 count diff examples []
+clearance factory: 107452 positions in flight, smallest distance 2.210 m, median 6.01 m
+clearance farm: 103635 positions in flight, smallest distance 2.104 m, median 45.95 m
+positions in flight 211087
+urgent target within 20 s  B1       B1                   10 of 12
+urgent target within 20 s  B2       claude-sonnet-4.6     2 of 12
+urgent target within 20 s  B2       deepseek-chat         9 of 12
+urgent target within 20 s  B2       deepseek-v4-pro      10 of 12
+urgent target within 20 s  B2       gpt-4.1-mini         11 of 12
+urgent target within 20 s  B2       gpt-oss-120b         11 of 12
+urgent target within 20 s  B2       llama-3.3-70b        11 of 12
+urgent target within 20 s  B2       mistral-small-3.2    11 of 12
+urgent target within 20 s  Proposed claude-sonnet-4.6     2 of 12
+urgent target within 20 s  Proposed deepseek-chat        11 of 12
+urgent target within 20 s  Proposed deepseek-v4-pro      11 of 12
+urgent target within 20 s  Proposed gpt-4.1-mini         10 of 12
+urgent target within 20 s  Proposed gpt-oss-120b          8 of 12
+urgent target within 20 s  Proposed llama-3.3-70b        10 of 12
+urgent target within 20 s  Proposed mistral-small-3.2    12 of 12
